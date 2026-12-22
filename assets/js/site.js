@@ -6,7 +6,7 @@ function cumulus(cx,cy,k,cls){const w=el('g',{class:cls,filter:'url(#cloudf)'},c
  const s=el('g',{transform:`translate(${cx} ${cy+18*k}) scale(${k})`},w),m=el('g',{transform:`translate(${cx} ${cy}) scale(${k})`},w);
  pts.forEach(([x,y,r])=>el('circle',{cx:x,cy:y,r,style:'fill:var(--cloudS)'},s));pts.forEach(([x,y,r])=>el('circle',{cx:x-4,cy:y-10,r:r*.92,style:'fill:var(--cloud)'},m))}
 cumulus(930,340,.58,'cloud');cumulus(330,360,.46,'cloud c2');cumulus(1250,330,.44,'cloud c3');cumulus(640,250,.3,'cloud c2');
-const washes=el('g',{filter:'url(#wash)'},svg),lines=el('g',{filter:'url(#boil)'},svg);let LT=lines,WT=washes;
+const washes=el('g',{},svg),lines=el('g',{},svg);let LT=lines,WT=washes;
 let N=0;
 const cr=(P,closed)=>{const n=P.length;let d=`M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;const g=i=>closed?P[(i+n)%n]:P[Math.max(0,Math.min(n-1,i))];
  for(let i=0;i<(closed?n:n-1);i++){const p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`}return d};
@@ -202,7 +202,7 @@ for(let px=40;px<1290;px+=64)ln([[px,GY+3],[px+1,GY+22]],{j:.4,dur:.12});loop(66
 
 wr(894,GY-24,12,24,'#a63a32',.95);ln([[893,GY],[894,GY-16],[892,GY-19],[894,GY-24],[900,GY-29],[906,GY-24],[908,GY-19],[906,GY-16],[907,GY]],{j:.2,dur:.4});ln([[891,GY-14],[909,GY-14]],{j:.1,dur:.1});
 ln([[1338,GY],[1337,GY-185]],{j:.4,step:200});ln([[1337,GY-185],[1330,GY-196],[1312,GY-194]],{j:.3,dur:.3});el('circle',{cx:1308,cy:GY-188,r:10,fill:'#f4e6ae',opacity:.9,class:'pulse'},WT);loop(1310,GY-192,6,4,5);
-const washes2=el('g',{filter:'url(#wash)'},svg),lines2=el('g',{filter:'url(#boil)'},svg);
+const washes2=el('g',{},svg),lines2=el('g',{},svg);
 const bump=(cx,cy,rx,ry,n=15)=>{const p=[];for(let k=0;k<n;k++){const a=k/n*6.283,m=1+(k%2?.08:-.05)+(rnd()-.5)*.05;p.push([cx+Math.cos(a)*rx*m,cy+Math.sin(a)*ry*m])}p.push(p[0]);return p};
 function tree(x,s,kind){const keep=[LT,WT],gl=el('g',{class:'sway'},lines2),gw=el('g',{class:'sway'},washes2);LT=gl;WT=gw;
  ln([[x-20*s,GY+8],[x+20*s,GY+8]],{j:.4,dur:.3});ln([[x-14*s,GY+14],[x+14*s,GY+14]],{j:.4,dur:.3});for(let k=-3;k<=3;k++)ln([[x+k*6*s,GY+10],[x+k*6*s,GY-12*s]],{j:.1,dur:.06});ln([[x-19*s,GY-12*s],[x+19*s,GY-12*s]],{j:.1,dur:.1});[-3,3].forEach(k=>loop(x+k*6*s,GY-14*s,1.6,1.6,5));
@@ -236,8 +236,6 @@ cat(1205,GY);
 rooms.forEach(r=>{const a=el('a',{href:'#'+r.id,'aria-label':r.id},svg);el('rect',{x:x0,y:r.y,width:x1-x0,height:fh,class:'hit'},a)});
 
 
-// hand-drawn "line boil"
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const t=document.getElementById('bt');let i=0;setInterval(()=>t.setAttribute('seed',[1,5,9][i++%3]),260)}
 // mood follows the section
 (function(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.documentElement.dataset.s=e.target.dataset.s}),{rootMargin:'-45% 0px -45% 0px'});document.querySelectorAll('[data-s]').forEach(s=>s!==document.documentElement&&io.observe(s))})();
 
