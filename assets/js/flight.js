@@ -21,7 +21,7 @@ function clip(k,way){                                          /* made when firs
   return clips[id]={box,v,tall:upright(),shades:same?null:shades};
 }
 /* the ways in are fetched one at a time once the street is up; a way out on arrival */
-function queue(ks){ const k=ks.shift(); if(!k) return; const {v}=clip(k,'in'), next=()=>{v.removeEventListener('canplaythrough',next); queue(ks)};
+function queue(ks){ const k=ks.shift(); if(!k){ if(window.STREET_REST) STREET_REST(); return } const {v}=clip(k,'in'), next=()=>{v.removeEventListener('canplaythrough',next); queue(ks)};
   v.readyState>3?queue(ks):v.addEventListener('canplaythrough',next) }
 const idle=()=>{ if(!(navigator.connection||{}).saveData && !still.matches) queue(Object.keys(FLY)) };
 document.readyState==='complete'?setTimeout(idle,800):addEventListener('load',()=>setTimeout(idle,800));
@@ -42,9 +42,11 @@ function play(k,way,done){
       setTimeout(()=>{ if(!flying||flying.v!==v){ box.style.visibility='hidden'; v.pause(); moves.forEach(a=>a.cancel()) } },240) })) };
   flying={v,end,place:()=>place(k,c)};
   v.onended=v.onerror=end; v.currentTime=0;
-  guard=setTimeout(end,10000);                                 /* never strand a visitor on a stalled video */
+  guard=setTimeout(end,3500);                                  /* never strand a visitor: a clip that has not begun by now is skipped, */
   let up=false;
-  const show=()=>{ if(over||up) return; up=true; window.FLYING=true; box.style.visibility='visible'; fade(1,120);
+  const show=()=>{ if(over||up) return; up=true; window.FLYING=true;
+    clearTimeout(guard); guard=setTimeout(end,v.duration*1000/PACE+2000);      /* and one that sticks halfway is cut short */
+    box.style.visibility='visible'; fade(1,120);
     const ms=v.duration*1000/PACE, flip=way==='out', run=(el,frames)=>moves.push(el.animate(flip?frames.reverse():frames,{duration:ms,fill:'both'}));
     if(c.shades){ run(c.shades[0],[{opacity:1},{opacity:0}]); run(c.shades[1],[{opacity:0},{opacity:1}]) }
     if(!c.tall && innerWidth<innerHeight){ const w=parseFloat(v.style.width), l=parseFloat(v.style.left);
