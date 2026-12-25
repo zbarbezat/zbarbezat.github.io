@@ -1,0 +1,130 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zak Barbezat</title>
+<style>
+:root{--paper:#f3ebda;--ease:cubic-bezier(.62,0,.2,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#07090e;color:var(--paper);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+.view,.room{position:fixed;inset:0;overflow:hidden}
+.stage{position:absolute;will-change:transform}
+.stage img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tod img{opacity:0;transition:opacity 1.6s}
+.zoom{transition:transform 1.8s var(--ease),filter 1.8s var(--ease)}
+.spot{position:absolute;width:3.2%;aspect-ratio:1/1.4;transform:translate(-50%,-50%);border:0;background:none;cursor:pointer;outline:none}
+.spot::after{content:"";position:absolute;inset:-18%;border-radius:40%;background:radial-gradient(closest-side,rgba(255,214,150,.6),transparent);opacity:0;transition:opacity .45s;mix-blend-mode:screen}
+.spot.on::after,.spot:hover::after,.spot:focus-visible::after{opacity:1}
+.spot span{position:absolute;left:50%;top:-26px;transform:translateX(-50%);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--paper);opacity:0;transition:opacity .35s;white-space:nowrap;text-shadow:0 1px 8px #000}
+.spot.on span,.spot:hover span,.spot:focus-visible span{opacity:1}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,8,16,.45),transparent 24%,transparent 58%,rgba(5,8,16,.72)),linear-gradient(90deg,rgba(5,8,16,.42),transparent 40%)}
+.ui{transition:opacity .6s}
+header{position:fixed;left:clamp(18px,3.4vw,52px);right:clamp(18px,3.4vw,52px);top:clamp(16px,2.8vw,38px);display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;z-index:5;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+h1{font-weight:500;font-size:clamp(20px,2.1vw,28px);letter-spacing:-.01em;cursor:pointer}
+nav{display:flex;gap:clamp(16px,2.2vw,34px)}
+nav button,.times button,.back{font:inherit;color:var(--paper);background:none;border:0;cursor:pointer;padding:4px 0;opacity:.75;letter-spacing:.03em}
+nav button{font-size:clamp(13px,1.05vw,15px)}
+nav button:hover,nav button[aria-current=true],.times button:hover,.times button[aria-pressed=true],.back:hover{opacity:1}
+nav button[aria-current=true],.times button[aria-pressed=true]{box-shadow:0 1px 0 currentColor}
+.intro{position:fixed;left:clamp(18px,3.4vw,52px);bottom:clamp(20px,3.6vw,50px);z-index:4;font-family:Georgia,"Times New Roman",serif;font-size:clamp(22px,2.7vw,40px);line-height:1.12;max-width:15em}
+.times{position:fixed;right:clamp(18px,3.4vw,52px);bottom:clamp(20px,3.6vw,50px);z-index:4;display:flex;gap:14px}
+.times button{font-size:12px}
+.room{opacity:0;visibility:hidden;transition:opacity .9s,visibility .9s;z-index:2}
+.room.show{opacity:1;visibility:visible}
+.room .stage{transform:scale(1.14);transition:transform 2.6s cubic-bezier(.16,.7,.2,1)}
+.room.show .stage{transform:scale(1)}
+.panel{position:absolute;left:clamp(18px,3.4vw,52px);bottom:clamp(20px,3.6vw,50px);max-width:min(30em,86vw);opacity:0;transform:translateY(10px);transition:opacity .7s,transform .7s;text-shadow:0 1px 12px rgba(0,0,0,.8)}
+.room.show .panel{opacity:1;transform:none;transition-delay:.7s}
+.panel h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(30px,4vw,56px);margin-bottom:10px}
+.panel p{font-size:15px;line-height:1.6;opacity:.86}
+.panel a{color:var(--paper);text-underline-offset:3px}
+.panel ul{list-style:none;padding:0;margin-top:12px;font-size:15px;line-height:1.9}
+.back{display:block;margin-top:18px;font-size:13px}
+@media(max-width:700px){.times{top:96px;bottom:auto}}
+@media(prefers-reduced-motion:reduce){.zoom,.room .stage{transition:none!important}.room .stage{transform:none}}
+</style>
+
+<div class="view"><div class="stage zoom" id="street">
+  <div class="tod"><img data-t="dawn" src="img/v/dawn.jpg" alt=""><img data-t="day" src="img/v/day.jpg" alt=""><img data-t="dusk" src="img/v/dusk.jpg" alt=""><img data-t="night" src="img/v/night.jpg" alt="A block of brick rowhouses"></div>
+</div><div class="shade"></div></div>
+
+<header><h1 tabindex="0">Zak Barbezat</h1><nav></nav></header>
+<p class="intro ui">Programmer and musician in Philadelphia.</p>
+<div class="times ui" aria-label="Time of day"><button data-t="auto">now</button><button data-t="dawn">dawn</button><button data-t="day">day</button><button data-t="dusk">dusk</button><button data-t="night">night</button></div>
+
+<section class="room" data-r="work"><div class="stage"><img src="img/v/office.jpg" alt="A desk under a window"></div><div class="shade"></div><div class="panel"><h2>Work</h2><p>Emerging technologies at ABIM.</p><ul><li><a href="https://www.linkedin.com/in/edward-barbezat/">LinkedIn</a></li></ul><button class="back">← back to the street</button></div></section>
+<section class="room" data-r="music"><div class="stage"><img src="img/v/basement.jpg" alt="A basement set up for a show"></div><div class="shade"></div><div class="panel"><h2>Music</h2><ul><li>PS2 · <a href="https://open.spotify.com/artist/1AAg1nAS5h1U0UrcKzPvFh">Spotify</a> · <a href="https://www.instagram.com/ps2band.phl">Instagram</a></li><li>Kayfabe · <a href="https://kayfabephl.bandcamp.com/album/who-you-deserve-to-be">Bandcamp</a> · <a href="https://www.instagram.com/kayfabe.phl">Instagram</a></li><li>Valley Hearts · <a href="https://zakbarbezat.bandcamp.com/album/valley-hearts">Bandcamp</a> · <a href="https://open.spotify.com/artist/1L4mXPlpoWhpA5kQoGDdYw">Spotify</a></li><li><a href="https://www.youtube.com/@zakbarbezat">YouTube</a></li></ul><button class="back">← back to the street</button></div></section>
+<section class="room" data-r="about"><div class="stage"><img src="img/v/bedroom.jpg" alt="A bedroom at evening"></div><div class="shade"></div><div class="panel"><h2>About</h2><p>Programmer and musician in Philadelphia.</p><button class="back">← back to the street</button></div></section>
+<section class="room" data-r="contact"><div class="stage"><img src="img/v/mail.jpg" alt="A wall of brass mailboxes"></div><div class="shade"></div><div class="panel"><h2>Contact</h2><ul><li><a href="mailto:zbarbezat@gmail.com">zbarbezat@gmail.com</a></li><li><a href="https://bsky.app/profile/zakary.bsky.social">Bluesky</a></li><li><a href="https://www.linkedin.com/in/edward-barbezat/">LinkedIn</a></li></ul><button class="back">← back to the street</button></div></section>
+
+<script>
+const T = {"music": [0.7364, 0.8104], "contact": [0.8177, 0.7283], "work": [0.7282, 0.1362], "about": [0.8127, 0.3696]};
+const ORDER=['about','work','music','contact'];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const street=$('#street'), nav=$('nav');
+let cur=null, mode='auto', timer;
+
+ORDER.forEach(k=>{
+  const b=document.createElement('button'); b.textContent=k; b.dataset.k=k; nav.append(b);
+  const s=document.createElement('button'); s.className='spot'; s.dataset.k=k; s.innerHTML=`<span>${k}</span>`; s.setAttribute('aria-label',k);
+  s.style.left=T[k][0]*100+'%'; s.style.top=T[k][1]*100+'%'; street.append(s);
+  b.onclick=s.onclick=()=>location.hash=k;
+  b.onpointerenter=b.onfocus=()=>s.classList.add('on'); b.onpointerleave=b.onblur=()=>s.classList.remove('on');
+});
+
+/* cover-fit every 16:9 stage; on tall screens keep the doors and windows in frame */
+function fit(){
+  const vw=innerWidth, vh=innerHeight, w=Math.max(vw,vh*16/9), h=w*9/16;
+  $$('.stage').forEach(el=>{
+    const room=el.closest('.room'), tall=vw<vh;
+    const fx = !tall ? .5 : room ? ({work:.55,music:.52,about:.45,contact:.45}[room.dataset.r]) : .77;
+    Object.assign(el.style,{width:w+'px',height:h+'px',left:Math.min(0,Math.max(vw-w,vw/2-fx*w))+'px',top:(vh-h)/2+'px'});
+  });
+}
+
+/* the street follows the visitor's clock, blending between neighbouring renders */
+function mix(hour){
+  const K=[[0,'night'],[5,'night'],[6.5,'dawn'],[8.5,'day'],[16,'day'],[17.75,'dusk'],[19,'dusk'],[20.25,'night'],[24,'night']];
+  let i=0; while(hour>=K[i+1][0]) i++;
+  const [a,A]=K[i],[b,B]=K[i+1], f=(hour-a)/(b-a);
+  return {from:A,to:B,f:A===B?0:f};
+}
+function paint(){
+  const d=new Date(), m = mode==='auto' ? mix(d.getHours()+d.getMinutes()/60) : {from:mode,to:mode,f:0};
+  const layers=$$('.tod img'), ia=layers.findIndex(x=>x.dataset.t===m.from), ib=layers.findIndex(x=>x.dataset.t===m.to);
+  layers.forEach((x,i)=>{
+    let o=0; if(ia===ib) o = i===ia?1:0;
+    else if(i===Math.min(ia,ib)) o=1; else if(i===Math.max(ia,ib)) o = i===ib ? m.f : 1-m.f;   /* lower layer stays solid */
+    x.style.opacity=o;
+  });
+  $$('.times button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===mode));
+}
+$$('.times button').forEach(b=>b.onclick=()=>{mode=b.dataset.t;paint()});
+
+/* camera: push into the window, then settle inside the room */
+function go(k){
+  clearTimeout(timer);
+  $$('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.k===k));
+  $$('.ui').forEach(e=>{e.style.opacity=k?0:1;e.style.pointerEvents=k?'none':''});
+  $$('.spot').forEach(s=>{s.style.display=k?'none':'';s.classList.remove('on')});
+  const rooms=$$('.room'), from=cur; cur=k;
+  if(k){
+    const r=street.getBoundingClientRect.bind(street), [x,y]=T[k];
+    if(!from){
+      const w=parseFloat(street.style.width), h=parseFloat(street.style.height), L=parseFloat(street.style.left), Tp=parseFloat(street.style.top);
+      street.style.transformOrigin=`${x*100}% ${y*100}%`;
+      street.style.transform=`translate(${innerWidth/2-(L+x*w)}px,${innerHeight/2-(Tp+y*h)}px) scale(9)`;
+      street.style.filter='blur(5px) brightness(1.15)';
+    }
+    const delay = from||matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 1150;
+    timer=setTimeout(()=>rooms.forEach(s=>s.classList.toggle('show',s.dataset.r===k)),delay);
+  }else{
+    rooms.forEach(s=>s.classList.remove('show'));
+    timer=setTimeout(()=>{street.style.transform='';street.style.filter=''},250);
+  }
+}
+const read=()=>{const k=location.hash.slice(1); go(ORDER.includes(k)?k:null)};
+const home=()=>location.hash='';
+addEventListener('hashchange',read);
+addEventListener('keydown',e=>{if(e.key==='Escape')home()});
+$$('.back').forEach(b=>b.onclick=home); $('h1').onclick=home;
+addEventListener('resize',fit);
+fit(); paint(); setInterval(paint,60000); read();
+</script></html>

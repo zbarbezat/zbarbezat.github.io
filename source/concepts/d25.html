@@ -1,0 +1,191 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zak Barbezat</title>
+<style>
+:root{--paper:#f3ebda;--ease:cubic-bezier(.62,0,.2,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#07090e;color:var(--paper);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+.view,.room{position:fixed;inset:0;overflow:hidden}
+.stage{position:absolute;will-change:transform}
+.stage img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tod img{opacity:0;transition:opacity 1.6s}
+#street{transform-origin:0 0}
+.close{position:absolute;pointer-events:none}
+.spot{position:absolute;width:3.2%;aspect-ratio:1/1.4;transform:translate(-50%,-50%);border:0;background:none;cursor:pointer;outline:none}
+.spot::after{content:"";position:absolute;inset:-18%;border-radius:40%;background:radial-gradient(closest-side,rgba(255,214,150,.6),transparent);opacity:0;transition:opacity .45s;mix-blend-mode:screen}
+.spot.on::after,.spot:hover::after,.spot:focus-visible::after{opacity:1}
+.spot span{position:absolute;left:50%;top:-26px;transform:translateX(-50%);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--paper);opacity:0;transition:opacity .35s;white-space:nowrap;text-shadow:0 1px 8px #000}
+.spot.on span,.spot:hover span,.spot:focus-visible span{opacity:1}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,8,16,.45),transparent 24%,transparent 58%,rgba(5,8,16,.72)),linear-gradient(90deg,rgba(5,8,16,.42),transparent 40%)}
+.ui{transition:opacity .6s}
+header{position:fixed;left:clamp(18px,3.4vw,52px);right:clamp(18px,3.4vw,52px);top:clamp(16px,2.8vw,38px);display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;z-index:5;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+h1{font-weight:500;font-size:clamp(20px,2.1vw,28px);letter-spacing:-.01em;cursor:pointer}
+nav{display:flex;gap:clamp(16px,2.2vw,34px)}
+nav button,.times button,.back{font:inherit;color:var(--paper);background:none;border:0;cursor:pointer;padding:4px 0;opacity:.75;letter-spacing:.03em}
+nav button{font-size:clamp(13px,1.05vw,15px)}
+nav button:hover,nav button[aria-current=true],.times button:hover,.times button[aria-pressed=true],.back:hover{opacity:1}
+nav button[aria-current=true],.times button[aria-pressed=true]{box-shadow:0 1px 0 currentColor}
+.intro{position:fixed;left:clamp(18px,3.4vw,52px);bottom:clamp(20px,3.6vw,50px);z-index:4;font-family:Georgia,"Times New Roman",serif;font-size:clamp(22px,2.7vw,40px);line-height:1.12;max-width:15em}
+.times{position:fixed;right:clamp(18px,3.4vw,52px);bottom:clamp(20px,3.6vw,50px);z-index:4;display:flex;gap:14px}
+.times button{font-size:12px}
+.room{visibility:hidden;z-index:2;background:#07090e}
+.room .stage{will-change:transform}
+#frame{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}
+.panel{position:absolute;left:clamp(18px,3.4vw,52px);bottom:clamp(20px,3.6vw,50px);max-width:min(30em,86vw);opacity:0;transform:translateY(10px);transition:opacity .7s,transform .7s;text-shadow:0 1px 12px rgba(0,0,0,.8)}
+.room .panel{pointer-events:none}.room.show .panel{opacity:1;transform:none;pointer-events:auto}
+.panel h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(30px,4vw,56px);margin-bottom:10px}
+.panel p{font-size:15px;line-height:1.6;opacity:.86}
+.panel a{color:var(--paper);text-underline-offset:3px}
+.panel ul{list-style:none;padding:0;margin-top:12px;font-size:15px;line-height:1.9}
+.back{display:block;margin-top:18px;font-size:13px}
+@media(max-width:700px){.times{top:96px;bottom:auto}}
+@media(prefers-reduced-motion:reduce){.panel{transition:none}}
+.room[data-r=music] .shade{background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 20%,transparent 62%,rgba(0,0,0,.4)),linear-gradient(90deg,rgba(0,0,0,.3),transparent 36%)}
+</style>
+
+<div class="view"><div class="stage" id="street">
+  <div class="tod"><img data-t="dawn" data-src="dawn.jpg" alt=""><img data-t="day" data-src="day.jpg" alt=""><img data-t="dusk" data-src="dusk.jpg" alt=""><img data-t="night" data-src="night.jpg" alt="A block of brick rowhouses"></div>
+</div><div class="shade"></div></div>
+
+<svg id="frame" aria-hidden="true"></svg>
+
+<header><h1 tabindex="0">Zak Barbezat</h1><nav></nav></header>
+<p class="intro ui">Programmer and musician in Philadelphia.</p>
+<div class="times ui" aria-label="Time of day"><button data-t="auto">now</button><button data-t="dawn">dawn</button><button data-t="day">day</button><button data-t="dusk">dusk</button><button data-t="night">night</button></div>
+
+<section class="room" data-r="work"><div class="stage"><img data-src="office.jpg" alt="A desk under a window"></div><div class="shade"></div><div class="panel"><h2>Work</h2><p>Emerging technologies at ABIM.</p><ul><li><a href="https://www.linkedin.com/in/edward-barbezat/">LinkedIn</a></li></ul><button class="back">← back to the street</button></div></section>
+<section class="room" data-r="music"><div class="stage"><img src="img/basement_photo.jpg?v=15" alt="A dim basement set up for a show, strung with Christmas lights"></div><div class="shade"></div><div class="panel"><h2>Music</h2><ul><li>PS2 · <a href="https://open.spotify.com/artist/1AAg1nAS5h1U0UrcKzPvFh">Spotify</a> · <a href="https://www.instagram.com/ps2band.phl">Instagram</a></li><li>Kayfabe · <a href="https://kayfabephl.bandcamp.com/album/who-you-deserve-to-be">Bandcamp</a> · <a href="https://www.instagram.com/kayfabe.phl">Instagram</a></li><li>Valley Hearts · <a href="https://zakbarbezat.bandcamp.com/album/valley-hearts">Bandcamp</a> · <a href="https://open.spotify.com/artist/1L4mXPlpoWhpA5kQoGDdYw">Spotify</a></li><li><a href="https://www.youtube.com/@zakbarbezat">YouTube</a></li></ul><button class="back">← back to the street</button></div></section>
+<section class="room" data-r="about"><div class="stage"><img data-src="bedroom.jpg" alt="A bedroom at evening"></div><div class="shade"></div><div class="panel"><h2>About</h2><p>Programmer and musician in Philadelphia.</p><button class="back">← back to the street</button></div></section>
+<section class="room" data-r="contact"><div class="stage"><img data-src="mail.jpg" alt="A wall of brass mailboxes"></div><div class="shade"></div><div class="panel"><h2>Contact</h2><ul><li><a href="mailto:zbarbezat@gmail.com">zbarbezat@gmail.com</a></li><li><a href="https://bsky.app/profile/zakary.bsky.social">Bluesky</a></li><li><a href="https://www.linkedin.com/in/edward-barbezat/">LinkedIn</a></li></ul><button class="back">← back to the street</button></div></section>
+
+<script>
+const QUADS = {"music": [[0.7193, 0.7865], [0.7535, 0.7907], [0.7545, 0.8358], [0.72, 0.8292]], "contact": [[0.7906, 0.6088], [0.8381, 0.6022], [0.8456, 0.8697], [0.7966, 0.8593]], "work": [[0.7121, 0.0743], [0.7412, 0.0452], [0.7445, 0.2017], [0.7149, 0.2242]], "about": [[0.7916, 0.2913], [0.8292, 0.2693], [0.8343, 0.4531], [0.7959, 0.4661]]};
+const T = {"music": [0.7364, 0.8104], "contact": [0.8177, 0.7283], "work": [0.7282, 0.1362], "about": [0.8127, 0.3696]};
+const ORDER=['about','work','music','contact'];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const street=$('#street'), nav=$('nav');
+let cur=null, mode='auto', timer;
+
+ORDER.forEach(k=>{
+  const b=document.createElement('button'); b.textContent=k; b.dataset.k=k; nav.append(b);
+  const s=document.createElement('button'); s.className='spot'; s.dataset.k=k; s.innerHTML=`<span>${k}</span>`; s.setAttribute('aria-label',k);
+  s.style.left=T[k][0]*100+'%'; s.style.top=T[k][1]*100+'%'; street.append(s);
+  b.onclick=s.onclick=()=>location.hash=k;
+  b.onpointerenter=b.onfocus=()=>s.classList.add('on'); b.onpointerleave=b.onblur=()=>s.classList.remove('on');
+});
+
+/* cover-fit every 16:9 stage; on tall screens keep the doors and windows in frame */
+function fit(){
+  const vw=innerWidth, vh=innerHeight, w=Math.max(vw,vh*16/9), h=w*9/16;
+  $$('.stage').forEach(el=>{
+    const room=el.closest('.room'), tall=vw<vh;
+    const fx = !tall ? .5 : room ? ({work:.55,music:.52,about:.45,contact:.45}[room.dataset.r]) : .77;
+    Object.assign(el.style,{width:w+'px',height:h+'px',left:Math.min(0,Math.max(vw-w,vw/2-fx*w))+'px',top:(vh-h)/2+'px'});
+  });
+}
+
+/* the street follows the visitor's clock, blending between neighbouring renders */
+function mix(hour){
+  const K=[[0,'night'],[5,'night'],[6.5,'dawn'],[8.5,'day'],[16,'day'],[17.75,'dusk'],[19,'dusk'],[20.25,'night'],[24,'night']];
+  let i=0; while(hour>=K[i+1][0]) i++;
+  const [a,A]=K[i],[b,B]=K[i+1], f=(hour-a)/(b-a);
+  return {from:A,to:B,f:A===B?0:f};
+}
+function paint(){
+  const d=new Date(), m = mode==='auto' ? mix(d.getHours()+d.getMinutes()/60) : {from:mode,to:mode,f:0};
+  const layers=$$('.tod img:not([data-close])'), ia=layers.findIndex(x=>x.dataset.t===m.from), ib=layers.findIndex(x=>x.dataset.t===m.to);
+  layers.forEach((x,i)=>{
+    let o=0; if(ia===ib) o = i===ia?1:0;
+    else if(i===Math.min(ia,ib)) o=1; else if(i===Math.max(ia,ib)) o = i===ib ? m.f : 1-m.f;   /* lower layer stays solid */
+    x.style.opacity=o; $$(`.tod img[data-close][data-t=${x.dataset.t}]`).forEach(c=>c.style.opacity=o);
+  });
+  $$('.times button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===mode));
+}
+$$('.times button').forEach(b=>b.onclick=()=>{mode=b.dataset.t;paint()});
+
+/* camera: one continuous move through the opening. p = 0 on the street, 1 inside the room */
+const BASE = 'img/'+(new URLSearchParams(location.search).get('b')||'hq')+'/';
+$$('img[data-src]').forEach(i=>i.src=BASE+i.dataset.src);
+ORDER.forEach(k=>['dawn','day','dusk','night'].forEach(tm=>{             /* sharp patches around each opening */
+  const c=new Image(); c.className='close'; c.alt=''; c.dataset.t=tm; c.dataset.close=1;
+  c.onload=()=>{ $('.tod').append(c); paint(); };
+  c.src=BASE+`c_${tm}_${k}.jpg`;
+  Object.assign(c.style,{left:(T[k][0]-.07)*100+'%',top:(T[k][1]-.07)*100+'%',width:'14%',height:'14%',right:'auto',bottom:'auto'});
+}));
+
+const clamp=v=>Math.max(0,Math.min(1,v)), smooth=(a,b,v)=>{const x=clamp((v-a)/(b-a));return x*x*(3-2*x)}, lerp=(a,b,f)=>a+(b-a)*f;
+const ASPECT={work:.5,about:.5,contact:.45,music:2.1};               /* real width / height of each opening */
+function frame(k,p){
+  const vw=innerWidth, vh=innerHeight, W=parseFloat(street.style.width), H=parseFloat(street.style.height), L=parseFloat(street.style.left), Tp=parseFloat(street.style.top);
+  const q=QUADS[k].map(([x,y])=>[L+x*W, Tp+y*H]);
+  const c0=[0,1].map(i=>(q[0][i]+q[1][i]+q[2][i]+q[3][i])/4);
+  const h0=((q[3][1]-q[0][1])+(q[2][1]-q[1][1]))/2, asp=ASPECT[k], h1=Math.max(vh,vw/asp)*1.3;
+  const e=p*p*p*(p*(p*6-15)+10);                                      /* ease in and out */
+  const s=h0*Math.pow(h1/h0,e), w=(1-h0/s)/(1-h0/h1);                 /* steady dolly: size grows exponentially */
+  const c=[lerp(c0[0],vw/2,w), lerp(c0[1],vh/2,w)];
+  /* affine only (zoom + straighten): a true perspective warp sends the far end of the block to infinity */
+  const u=[0,1].map(n=>((q[1][n]-q[0][n])+(q[2][n]-q[3][n]))/2), v=[0,1].map(n=>((q[3][n]-q[0][n])+(q[2][n]-q[1][n]))/2);
+  const det=u[0]*v[1]-v[0]*u[1], tu=asp*h0, tv=h0, turn=w*.85;
+  const R=[tu*v[1]/det, -tu*v[0]/det, -tv*u[1]/det, tv*u[0]/det];        /* maps the window's edges to upright */
+  const M=[lerp(1,R[0],turn), lerp(0,R[1],turn), lerp(0,R[2],turn), lerp(1,R[3],turn)], z=s/h0;
+  const A=z*M[0], C=z*M[1], B=z*M[2], D=z*M[3];
+  const to=([x,y])=>[c[0]+A*(x-c0[0])+C*(y-c0[1]), c[1]+B*(x-c0[0])+D*(y-c0[1])];
+  const d=q.map(to), o=to([L,Tp]);
+  street.style.transform = p ? `matrix(${A},${B},${C},${D},${o[0]-L},${o[1]-Tp})` : '';
+
+  if(p){ /* only keep the part of the facade that can be on screen, so the browser can still draw it */
+    const reach=h0*Math.max(1.4, 1.25*Math.max(vw,vh)/s), cx=c0[0]-L, cy=c0[1]-Tp;
+    const x0=Math.max(0,cx-reach), x1=Math.min(W,cx+reach), y0=Math.max(0,cy-reach), y1=Math.min(H,cy+reach);
+    street.style.clipPath=`polygon(${x0}px ${y0}px,${x1}px ${y0}px,${x1}px ${y1}px,${x0}px ${y1}px)`;
+  } else street.style.clipPath='';
+  const room=$(`.room[data-r=${k}]`), st=room.querySelector('.stage'), door=k==='contact';
+  const glass = door ? 1 : smooth(.0,.26,p);
+  const open = door ? smooth(.02,.42,p) : 1;                          /* the front door swings open */
+  const hole = door ? [d[0],[lerp(d[0][0],d[1][0],open),lerp(d[0][1],d[1][1],open)],[lerp(d[3][0],d[2][0],open),lerp(d[3][1],d[2][1],open)],d[3]] : d;
+  room.style.visibility = p>0?'visible':'hidden';
+  room.style.opacity = door ? (p>0.02?1:0) : glass;
+  room.style.clipPath = p>=1 ? 'none' : `polygon(${hole.map(([x,y])=>`${x}px ${y}px`).join(',')})`;
+  const qw=Math.hypot(d[1][0]-d[0][0],d[1][1]-d[0][1]), k0=Math.min(1,Math.max(qw/vw,h0/vh)*1.7);
+  const r=lerp(k0,1,Math.pow(w,.9)), rc=[lerp(c[0],vw/2,w), lerp(c[1],vh/2,w)];
+  st.style.transformOrigin=`${vw/2-parseFloat(st.style.left)}px ${vh/2-parseFloat(st.style.top)}px`;
+  st.style.transform = p>=1 ? '' : `translate(${rc[0]-vw/2}px,${rc[1]-vh/2}px) scale(${r})`;
+  room.classList.toggle('show',p>.9);
+
+  const svg=$('#frame'), fo = door ? 0 : glass*(1-smooth(.5,.8,p));    /* mullions you pass between */
+  if(!p||fo<=0){svg.innerHTML='';return}
+  const mid=(a,b,f=.5)=>[lerp(a[0],b[0],f),lerp(a[1],b[1],f)];
+  const bars = k==='music' ? [1/3,2/3].map(f=>[mid(d[0],d[1],f),mid(d[3],d[2],f)]) : [[mid(d[0],d[1]),mid(d[3],d[2])],[mid(d[0],d[3]),mid(d[1],d[2])]];
+  svg.style.opacity=fo;
+  svg.innerHTML=`<polygon points="${d.map(x=>x.join(',')).join(' ')}" fill="none" stroke="#190f0a" stroke-width="${s*.04}" stroke-linejoin="round"/>`+
+    bars.map(([a,b])=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#190f0a" stroke-width="${s*.022}"/>`).join('');
+}
+
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+let at=null, prog=0, want=null, raf=0, last=0;
+function chrome(){
+  const inside=want||(at&&prog>0);
+  $$('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.k===want));
+  $$('.ui').forEach(e=>{e.style.opacity=inside?0:1;e.style.pointerEvents=inside?'none':''});
+  $$('.spot').forEach(s=>{s.style.display=inside?'none':'';s.classList.remove('on')});
+}
+function reset(k){const r=$(`.room[data-r=${k}]`); r.style.visibility='hidden'; r.classList.remove('show'); street.style.transform=''; street.style.clipPath=''; $('#frame').innerHTML=''}
+function tick(now){
+  const dt=Math.max(0,Math.min(50,now-last))/(still.matches?1:2600); last=now;
+  if(at!==want && at){ prog=Math.max(0,prog-dt*1.35); frame(at,prog); if(prog===0){reset(at); at=null} }   /* step back out first */
+  else if(want){ at=want; prog=Math.min(1,prog+dt); frame(at,prog) }
+  chrome();
+  const busy = at!==want || (want && prog<1);
+  raf = busy ? requestAnimationFrame(tick) : 0;
+}
+function go(k){ want=k; if(!raf){last=performance.now(); raf=requestAnimationFrame(tick)} chrome(); }
+const read=()=>{const k=location.hash.slice(1); go(ORDER.includes(k)?k:null)};
+const home=()=>location.hash='';
+addEventListener('hashchange',read);
+addEventListener('keydown',e=>{if(e.key==='Escape')home()});
+$$('.back').forEach(b=>b.onclick=home); $('h1').onclick=home;
+addEventListener('resize',()=>{fit(); if(at) frame(at,prog)});
+fit(); paint(); setInterval(paint,60000);
+const q0=new URLSearchParams(location.search);
+if(q0.has('p')){ const k=location.hash.slice(1); at=want=k; prog=+q0.get('p'); frame(k,prog); chrome(); }  /* hold a frame for checking */
+else { const k=location.hash.slice(1); if(ORDER.includes(k)){ at=want=k; prog=1; frame(k,1); chrome(); } }
+</script>
+<script src="music_live.js"></script></html>

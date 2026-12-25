@@ -1,0 +1,241 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zak Barbezat</title>
+<style>
+:root{--paper:#f3ebda;--ease:cubic-bezier(.62,0,.2,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#07090e;color:var(--paper);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+.view,.room{position:fixed;inset:0;overflow:hidden}
+.stage{position:absolute;will-change:transform}
+.stage img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tod img{opacity:0;transition:opacity 1.6s}
+#street{transform-origin:0 0}
+.close{position:absolute;pointer-events:none}
+.spot{position:absolute;width:3.2%;aspect-ratio:1/1.4;transform:translate(-50%,-50%);border:0;background:none;cursor:pointer;outline:none}
+.spot::after{content:"";position:absolute;inset:-18%;border-radius:40%;background:radial-gradient(closest-side,rgba(255,214,150,.6),transparent);opacity:0;transition:opacity .45s;mix-blend-mode:screen}
+.spot.on::after,.spot:hover::after,.spot:focus-visible::after{opacity:1}
+.spot span{position:absolute;left:50%;top:-26px;transform:translateX(-50%);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--paper);opacity:0;transition:opacity .35s;white-space:nowrap;text-shadow:0 1px 8px #000}
+.spot.on span,.spot:hover span,.spot:focus-visible span{opacity:1}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,8,16,.45),transparent 24%,transparent 58%,rgba(5,8,16,.72)),linear-gradient(90deg,rgba(5,8,16,.42),transparent 40%)}
+.ui{transition:opacity .6s}
+header{position:fixed;left:clamp(18px,3.4vw,52px);right:clamp(18px,3.4vw,52px);top:clamp(16px,2.8vw,38px);display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;z-index:5;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+h1{font-weight:500;font-size:clamp(20px,2.1vw,28px);letter-spacing:-.01em;cursor:pointer}
+nav{display:flex;gap:clamp(16px,2.2vw,34px)}
+nav button,.times button,.back{font:inherit;color:var(--paper);background:none;border:0;cursor:pointer;padding:4px 0;opacity:.75;letter-spacing:.03em}
+nav button{font-size:clamp(13px,1.05vw,15px)}
+nav button:hover,nav button[aria-current=true],.times button:hover,.times button[aria-pressed=true],.back:hover{opacity:1}
+nav button[aria-current=true],.times button[aria-pressed=true]{box-shadow:0 1px 0 currentColor}
+.intro{position:fixed;left:clamp(18px,3.4vw,52px);bottom:clamp(20px,3.6vw,50px);z-index:4;font-family:Georgia,"Times New Roman",serif;font-size:clamp(22px,2.7vw,40px);line-height:1.12;max-width:15em}
+.times{position:fixed;right:clamp(18px,3.4vw,52px);bottom:clamp(20px,3.6vw,50px);z-index:4;display:flex;gap:14px}
+.times button{font-size:12px}
+.room{visibility:hidden;z-index:2;background:#07090e}
+.room .stage{will-change:transform}
+#frame{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}
+.panel{position:absolute;left:clamp(18px,3.4vw,52px);bottom:clamp(20px,3.6vw,50px);max-width:min(30em,86vw);opacity:0;transform:translateY(10px);transition:opacity .7s,transform .7s;text-shadow:0 1px 12px rgba(0,0,0,.8)}
+.room .panel{pointer-events:none}.room.show .panel{opacity:1;transform:none;pointer-events:auto}
+.panel h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(30px,4vw,56px);margin-bottom:10px}
+.panel p{font-size:15px;line-height:1.6;opacity:.86}
+.panel a{color:var(--paper);text-underline-offset:3px}
+.panel ul{list-style:none;padding:0;margin-top:12px;font-size:15px;line-height:1.9}
+.back{display:block;margin-top:18px;font-size:13px}
+@media(max-width:700px){.times{top:96px;bottom:auto}}
+@media(prefers-reduced-motion:reduce){.panel{transition:none}}
+.room[data-r=music] .shade{background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 20%,transparent 62%,rgba(0,0,0,.4)),linear-gradient(90deg,rgba(0,0,0,.3),transparent 36%)}
+.times{display:none}
+.credit{position:fixed;right:12px;bottom:8px;font-size:10px;opacity:.45;z-index:4}
+</style>
+
+<div class="view"><div class="stage" id="street">
+  <div class="tod"><canvas id="sc" width="2560" height="1440" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+</div><div class="shade"></div></div>
+
+<svg id="frame" aria-hidden="true"></svg>
+
+<header><h1 tabindex="0">Zak Barbezat</h1><nav></nav></header>
+<p class="intro ui">Programmer and musician in Philadelphia.</p>
+<div class="times ui" aria-label="Time of day"><button data-t="auto">now</button><button data-t="dawn">dawn</button><button data-t="day">day</button><button data-t="dusk">dusk</button><button data-t="night">night</button></div>
+
+<section class="room" data-r="work"><div class="stage"><img data-src="office.jpg" alt="A desk under a window"></div><div class="shade"></div><div class="panel"><h2>Work</h2><p>Emerging technologies at ABIM.</p><ul><li><a href="https://www.linkedin.com/in/edward-barbezat/">LinkedIn</a></li></ul><button class="back">← back to the street</button></div></section>
+<section class="room" data-r="music"><div class="stage"><img src="img/basement_photo.jpg?v=15" alt="A dim basement set up for a show, strung with Christmas lights"></div><div class="shade"></div><div class="panel"><h2>Music</h2><ul><li>PS2 · <a href="https://open.spotify.com/artist/1AAg1nAS5h1U0UrcKzPvFh">Spotify</a> · <a href="https://www.instagram.com/ps2band.phl">Instagram</a></li><li>Kayfabe · <a href="https://kayfabephl.bandcamp.com/album/who-you-deserve-to-be">Bandcamp</a> · <a href="https://www.instagram.com/kayfabe.phl">Instagram</a></li><li>Valley Hearts · <a href="https://zakbarbezat.bandcamp.com/album/valley-hearts">Bandcamp</a> · <a href="https://open.spotify.com/artist/1L4mXPlpoWhpA5kQoGDdYw">Spotify</a></li><li><a href="https://www.youtube.com/@zakbarbezat">YouTube</a></li></ul><button class="back">← back to the street</button></div></section>
+<section class="room" data-r="about"><div class="stage"><img data-src="bedroom.jpg" alt="A bedroom at evening"></div><div class="shade"></div><div class="panel"><h2>About</h2><p>Programmer and musician in Philadelphia.</p><button class="back">← back to the street</button></div></section>
+<section class="room" data-r="contact"><div class="stage"><img data-src="mail.jpg" alt="A wall of brass mailboxes"></div><div class="shade"></div><div class="panel"><h2>Contact</h2><ul><li><a href="mailto:zbarbezat@gmail.com">zbarbezat@gmail.com</a></li><li><a href="https://bsky.app/profile/zakary.bsky.social">Bluesky</a></li><li><a href="https://www.linkedin.com/in/edward-barbezat/">LinkedIn</a></li></ul><button class="back">← back to the street</button></div></section>
+
+<script>
+const QUADS = {"work": [[0.4652, 0.1972], [0.4934, 0.2118], [0.4934, 0.3542], [0.4652, 0.3438]], "about": [[0.4598, 0.4618], [0.4984, 0.4715], [0.4984, 0.6146], [0.4598, 0.6104]], "music": [[0.4684, 0.7104], [0.5246, 0.7104], [0.5246, 0.775], [0.4684, 0.7757]], "contact": [[0.3797, 0.4931], [0.4176, 0.5028], [0.4176, 0.691], [0.3797, 0.6896]]};
+const T = {"work": [0.4793, 0.2767], "about": [0.4791, 0.5396], "music": [0.4965, 0.7429], "contact": [0.3987, 0.5941]};
+const ORDER=['about','work','music','contact'];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const street=$('#street'), nav=$('nav');
+let cur=null, mode='auto', timer;
+
+ORDER.forEach(k=>{
+  const b=document.createElement('button'); b.textContent=k; b.dataset.k=k; nav.append(b);
+  const s=document.createElement('button'); s.className='spot'; s.dataset.k=k; s.innerHTML=`<span>${k}</span>`; s.setAttribute('aria-label',k);
+  s.style.left=T[k][0]*100+'%'; s.style.top=T[k][1]*100+'%'; street.append(s);
+  b.onclick=s.onclick=()=>location.hash=k;
+  b.onpointerenter=b.onfocus=()=>s.classList.add('on'); b.onpointerleave=b.onblur=()=>s.classList.remove('on');
+});
+
+/* cover-fit every 16:9 stage; on tall screens keep the doors and windows in frame */
+function fit(){
+  const vw=innerWidth, vh=innerHeight, w=Math.max(vw,vh*16/9), h=w*9/16;
+  $$('.stage').forEach(el=>{
+    const room=el.closest('.room'), tall=vw<vh;
+    const fx = !tall ? .5 : room ? ({work:.55,music:.52,about:.45,contact:.45}[room.dataset.r]) : .44;
+    Object.assign(el.style,{width:w+'px',height:h+'px',left:Math.min(0,Math.max(vw-w,vw/2-fx*w))+'px',top:(vh-h)/2+'px'});
+  });
+}
+
+/* the street follows the visitor's clock, blending between neighbouring renders */
+function mix(hour){
+  const K=[[0,'night'],[5,'night'],[6.5,'dawn'],[8.5,'day'],[16,'day'],[17.75,'dusk'],[19,'dusk'],[20.25,'night'],[24,'night']];
+  let i=0; while(hour>=K[i+1][0]) i++;
+  const [a,A]=K[i],[b,B]=K[i+1], f=(hour-a)/(b-a);
+  return {from:A,to:B,f:A===B?0:f};
+}
+function paint(){}
+$$('.times button').forEach(b=>b.onclick=()=>{mode=b.dataset.t;paint()});
+
+/* camera: one continuous move through the opening. p = 0 on the street, 1 inside the room */
+const BASE = 'img/'+(new URLSearchParams(location.search).get('b')||'hq')+'/';
+$$('img[data-src]').forEach(i=>i.src=BASE+i.dataset.src);
+
+const clamp=v=>Math.max(0,Math.min(1,v)), smooth=(a,b,v)=>{const x=clamp((v-a)/(b-a));return x*x*(3-2*x)}, lerp=(a,b,f)=>a+(b-a)*f;
+const ASPECT={work:.66,about:.52,contact:.34,music:2.1};               /* real width / height of each opening */
+function frame(k,p){
+  const vw=innerWidth, vh=innerHeight, W=parseFloat(street.style.width), H=parseFloat(street.style.height), L=parseFloat(street.style.left), Tp=parseFloat(street.style.top);
+  const q=QUADS[k].map(([x,y])=>[L+x*W, Tp+y*H]);
+  const c0=[0,1].map(i=>(q[0][i]+q[1][i]+q[2][i]+q[3][i])/4);
+  const h0=((q[3][1]-q[0][1])+(q[2][1]-q[1][1]))/2, asp=ASPECT[k], h1=Math.max(vh,vw/asp)*1.3;
+  const e=p*p*p*(p*(p*6-15)+10);                                      /* ease in and out */
+  const s=h0*Math.pow(h1/h0,e), w=(1-h0/s)/(1-h0/h1);                 /* steady dolly: size grows exponentially */
+  const c=[lerp(c0[0],vw/2,w), lerp(c0[1],vh/2,w)];
+  /* affine only (zoom + straighten): a true perspective warp sends the far end of the block to infinity */
+  const u=[0,1].map(n=>((q[1][n]-q[0][n])+(q[2][n]-q[3][n]))/2), v=[0,1].map(n=>((q[3][n]-q[0][n])+(q[2][n]-q[1][n]))/2);
+  const det=u[0]*v[1]-v[0]*u[1], tu=asp*h0, tv=h0, turn=w*.85;
+  const R=[tu*v[1]/det, -tu*v[0]/det, -tv*u[1]/det, tv*u[0]/det];        /* maps the window's edges to upright */
+  const M=[lerp(1,R[0],turn), lerp(0,R[1],turn), lerp(0,R[2],turn), lerp(1,R[3],turn)], z=s/h0;
+  const A=z*M[0], C=z*M[1], B=z*M[2], D=z*M[3];
+  const to=([x,y])=>[c[0]+A*(x-c0[0])+C*(y-c0[1]), c[1]+B*(x-c0[0])+D*(y-c0[1])];
+  const d=q.map(to), o=to([L,Tp]);
+  street.style.transform = p ? `matrix(${A},${B},${C},${D},${o[0]-L},${o[1]-Tp})` : '';
+
+  if(p){ /* only keep the part of the facade that can be on screen, so the browser can still draw it */
+    const reach=h0*Math.max(1.4, 1.25*Math.max(vw,vh)/s), cx=c0[0]-L, cy=c0[1]-Tp;
+    const x0=Math.max(0,cx-reach), x1=Math.min(W,cx+reach), y0=Math.max(0,cy-reach), y1=Math.min(H,cy+reach);
+    street.style.clipPath=`polygon(${x0}px ${y0}px,${x1}px ${y0}px,${x1}px ${y1}px,${x0}px ${y1}px)`;
+  } else street.style.clipPath='';
+  const room=$(`.room[data-r=${k}]`), st=room.querySelector('.stage'), door=k==='contact';
+  const glass = door ? 1 : smooth(.0,.26,p);
+  const open = door ? smooth(.02,.42,p) : 1;                          /* the front door swings open */
+  const hole = door ? [d[0],[lerp(d[0][0],d[1][0],open),lerp(d[0][1],d[1][1],open)],[lerp(d[3][0],d[2][0],open),lerp(d[3][1],d[2][1],open)],d[3]] : d;
+  room.style.visibility = p>0?'visible':'hidden';
+  room.style.opacity = door ? (p>0.02?1:0) : glass;
+  room.style.clipPath = p>=1 ? 'none' : `polygon(${hole.map(([x,y])=>`${x}px ${y}px`).join(',')})`;
+  const qw=Math.hypot(d[1][0]-d[0][0],d[1][1]-d[0][1]), k0=Math.min(1,Math.max(qw/vw,h0/vh)*1.7);
+  const r=lerp(k0,1,Math.pow(w,.9)), rc=[lerp(c[0],vw/2,w), lerp(c[1],vh/2,w)];
+  st.style.transformOrigin=`${vw/2-parseFloat(st.style.left)}px ${vh/2-parseFloat(st.style.top)}px`;
+  st.style.transform = p>=1 ? '' : `translate(${rc[0]-vw/2}px,${rc[1]-vh/2}px) scale(${r})`;
+  room.classList.toggle('show',p>.9);
+
+  const svg=$('#frame'), fo = door ? 0 : glass*(1-smooth(.5,.8,p));    /* mullions you pass between */
+  if(!p||fo<=0){svg.innerHTML='';return}
+  const mid=(a,b,f=.5)=>[lerp(a[0],b[0],f),lerp(a[1],b[1],f)];
+  const bars = k==='music' ? [1/3,2/3].map(f=>[mid(d[0],d[1],f),mid(d[3],d[2],f)]) : [[mid(d[0],d[1]),mid(d[3],d[2])],[mid(d[0],d[3]),mid(d[1],d[2])]];
+  svg.style.opacity=fo;
+  svg.innerHTML=`<polygon points="${d.map(x=>x.join(',')).join(' ')}" fill="none" stroke="#190f0a" stroke-width="${s*.04}" stroke-linejoin="round"/>`+
+    bars.map(([a,b])=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#190f0a" stroke-width="${s*.022}"/>`).join('');
+}
+
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+let at=null, prog=0, want=null, raf=0, last=0;
+function chrome(){
+  const inside=want||(at&&prog>0);
+  $$('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.k===want));
+  $$('.ui').forEach(e=>{e.style.opacity=inside?0:1;e.style.pointerEvents=inside?'none':''});
+  $$('.spot').forEach(s=>{s.style.display=inside?'none':'';s.classList.remove('on')});
+}
+function reset(k){const r=$(`.room[data-r=${k}]`); r.style.visibility='hidden'; r.classList.remove('show'); street.style.transform=''; street.style.clipPath=''; $('#frame').innerHTML=''}
+function tick(now){
+  const dt=Math.max(0,Math.min(50,now-last))/(still.matches?1:2600); last=now;
+  if(at!==want && at){ prog=Math.max(0,prog-dt*1.35); frame(at,prog); if(prog===0){reset(at); at=null} }   /* step back out first */
+  else if(want){ at=want; prog=Math.min(1,prog+dt); frame(at,prog) }
+  chrome();
+  const busy = at!==want || (want && prog<1);
+  raf = busy ? requestAnimationFrame(tick) : 0;
+}
+function go(k){ want=k; if(!raf){last=performance.now(); raf=requestAnimationFrame(tick)} chrome(); }
+const read=()=>{const k=location.hash.slice(1); go(ORDER.includes(k)?k:null)};
+const home=()=>location.hash='';
+addEventListener('hashchange',read);
+addEventListener('keydown',e=>{if(e.key==='Escape')home()});
+$$('.back').forEach(b=>b.onclick=home); $('h1').onclick=home;
+addEventListener('resize',()=>{fit(); if(at) frame(at,prog)});
+fit(); paint(); setInterval(paint,60000);
+const q0=new URLSearchParams(location.search);
+if(q0.has('p')){ const k=location.hash.slice(1); at=want=k; prog=+q0.get('p'); frame(k,prog); chrome(); }  /* hold a frame for checking */
+else { const k=location.hash.slice(1); if(ORDER.includes(k)){ at=want=k; prog=1; frame(k,1); chrome(); } }
+</script>
+<script>
+(()=>{const W=2560,H=1440,cv=document.getElementById('sc'),g=cv.getContext('2d');
+const load=s=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=s});
+const q=new URLSearchParams(location.search);let start=null,next=1500;
+/* every lamp and lit window wavers a little: [x, y, rx, ry, strength, speed, stutter] on the 2560x1440 photo */
+const LIGHTS=[[1122,725,60,66,.05,1,0],[2356,227,62,44,.035,.6,0],                 /* porch lantern, streetlamp */
+  [1020,850,48,100,.016,.7,0],[1020,670,56,34,.016,.7,0],[1226,777,78,145,.012,.45,0],   /* door glass, transom, front window */
+  [1227,398,66,105,.012,.4,0],[1272,1069,76,54,.016,.8,0],[220,266,66,140,.009,.35,0]];  /* study, basement, neighbour */
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function flicker(g,ms){
+  if(calm.matches)return;
+  LIGHTS.forEach(([x,y,rx,ry,a,speed,stutter],i)=>{
+    const s=ms/1000*speed+i*7.3;
+    let f=.6*Math.sin(s*1.9)+.3*Math.sin(s*3.7+1.7)+.1*Math.sin(s*8.3+.4);   /* a slow waver, no jitter */
+    if(stutter&&Math.sin(s*.9)*Math.sin(s*.37+2)>.86)f-=1.6*(Math.sin(s*61)>0);          /* sodium lamp hiccup */
+    g.save();g.globalCompositeOperation=f>0?'lighter':'source-over';g.translate(x,y);g.scale(rx,ry);
+    const rgb=f>0?'255,188,105':'18,10,4',al=Math.min(.5,Math.abs(f)*a),gr=g.createRadialGradient(0,0,0,0,0,1);
+    gr.addColorStop(0,`rgba(${rgb},${al})`);gr.addColorStop(.55,`rgba(${rgb},${al*.55})`);gr.addColorStop(1,`rgba(${rgb},0)`);
+    g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();
+  });
+}
+function pool(x,y,rx,ry,rgb,a){
+  g.save();g.globalCompositeOperation='lighter';g.translate(x,y);g.scale(rx,ry);
+  const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,`rgba(${rgb},${a})`);gr.addColorStop(1,`rgba(${rgb},0)`);
+  g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();
+}
+(async()=>{
+  const meta=await (await fetch('../street/drive5/meta.json')).json();
+  const bg=await load('../street/plate_web.jpg');
+  const imgs=await Promise.all(meta.frames.map(f=>load(`../street/drive5/f${String(f.i).padStart(3,'0')}.png`)));
+  const soften=(list)=>list.forEach((im,i)=>{                      /* soften each crop's edges so the shadow layer has no hard line */
+    const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+    x.globalCompositeOperation='destination-out';
+    const e=28;[[0,0,0,e,0,0,c.width,e],[0,c.height,0,c.height-e,0,c.height-e,c.width,e],[0,0,e,0,0,0,e,c.height],[c.width,0,c.width-e,0,c.width-e,0,e,c.height]]
+      .forEach(([a,b,d,f,rx,ry,rw,rh])=>{const gr=x.createLinearGradient(a,b,d,f);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(rx,ry,rw,rh)});
+    list[i]=c;
+  });
+  soften(imgs);
+  const tm=await (await fetch('../street/tree2/meta.json')).json();           /* the swaying ginkgo (tree.py), a seamless loop */
+  const tree=await Promise.all([...Array(tm.n).keys()].map(i=>load(`../street/tree2/f${String(i).padStart(3,'0')}.png`)));
+  soften(tree);
+  const k=W/meta.res[0], dur=meta.frames.length/meta.fps*1000;
+  function frame(ms){
+    g.drawImage(bg,0,0,W,H);
+    flicker(g,ms);
+    {const im=tree[q.has('t')?+q.get('t'):Math.floor(ms/1000*tm.fps)%tm.n],s=W/tm.res[0];g.drawImage(im,tm.x*W,tm.y*H,im.width*s,im.height*s);}
+    if(start===null&&ms>next)start=ms;
+    let n=null;
+    if(q.has('n'))n=+q.get('n');
+    else if(start!==null){n=Math.floor((ms-start)/1000*meta.fps);if(n>=meta.frames.length){n=null;start=null;next=ms+14000+Math.random()*14000}}
+    if(n!==null&&n>=0){
+      const f=meta.frames[n],img=imgs[n],d=f.d;
+      pool(f.pool[0]*W,f.pool[1]*H,2600/d*1.6,2600/d*.16,'255,214,160',.16);    /* headlights on the road */
+      g.drawImage(img,f.x*W,f.y*H,img.width*k,img.height*k);
+      pool(f.lamp[0]*W,f.lamp[1]*H,900/d,600/d,'255,226,180',.3);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+})();
+</script>
+<div class="credit ui">Car model: "FREE 1997-1999 Toyota Camry" by Romanov_13, CC BY 4.0, modified</div>
+<script src="music_live.js"></script></html>

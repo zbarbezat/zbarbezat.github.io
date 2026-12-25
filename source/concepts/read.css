@@ -1,0 +1,25 @@
+/* each room is the opening shot; what there is to read scrolls up over it while the lights go down */
+header{pointer-events:none}header>*{pointer-events:auto}
+.dim{position:absolute;inset:0;background:#0b0a0d;opacity:0;pointer-events:none;transition:opacity .26s}
+.room.show .dim{transition:none}
+.scroll{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:none;outline:none;scrollbar-width:none;
+  opacity:0;pointer-events:none;transition:opacity .24s;
+  -webkit-mask-image:linear-gradient(transparent var(--head,72px),#000 calc(var(--head,72px) + 40px));mask-image:linear-gradient(transparent var(--head,72px),#000 calc(var(--head,72px) + 40px))}
+.scroll::-webkit-scrollbar{display:none}
+.room.show .scroll{opacity:1;pointer-events:auto;transition:opacity .7s}
+.open{min-height:100%;display:flex;align-items:flex-end;padding:calc(var(--head,72px) + 40px) clamp(18px,3.4vw,52px) clamp(20px,3.6vw,50px)}
+.open .panel{position:static}
+.after{display:flex;gap:28px;align-items:baseline;margin-top:18px}.after .back{margin:0}
+.next{font:inherit;font-size:15px;color:var(--paper);background:none;border:0;padding:4px 0;cursor:pointer;box-shadow:0 1px 0 currentColor}
+.more{padding:clamp(24px,8vh,90px) clamp(18px,3.4vw,52px) clamp(60px,14vh,140px);max-width:1080px;min-height:calc(100% - var(--head,72px))}
+.more section{display:grid;grid-template-columns:minmax(7em,1fr) minmax(0,3fr);column-gap:32px;margin-bottom:clamp(52px,9vh,92px)}
+.more h3{font-weight:400;font-size:15px;line-height:1.6;opacity:.66;padding-top:.2em}
+.more h4{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(28px,3vw,42px);line-height:1.1;margin-bottom:14px}
+.more .links+h4{margin-top:56px}
+.more p,.more li{font-size:clamp(17px,1.3vw,19px);line-height:1.6;max-width:36em}
+.more p+p{margin-top:1em}.more ul{padding:0;list-style:none;margin-top:1em}
+.more a{color:var(--paper);text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:rgba(243,235,218,.45)}.more a:hover{text-decoration-color:currentColor}
+.links{display:flex;flex-wrap:wrap;gap:4px 24px}
+.scroll :focus-visible{outline:1px solid var(--paper);outline-offset:4px}
+@media(max-width:700px){.more section{display:block}.more h3{margin-bottom:14px}.links a,.next,.after .back{padding:8px 0}}
+@media(prefers-reduced-motion:reduce){.scroll,.room.show .scroll,.dim{transition:none}}

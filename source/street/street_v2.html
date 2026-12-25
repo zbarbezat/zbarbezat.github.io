@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8"><title>Street, car test</title>
+<style>
+body{margin:0;background:#000;overflow:hidden;font:13px Helvetica,Arial,sans-serif;color:#eee}
+canvas{display:block;width:100vw;height:100vh}
+button{position:fixed;right:14px;bottom:12px;background:#000a;color:#eee;border:0;padding:8px 12px;cursor:pointer;font:inherit}
+</style>
+<canvas id="c"></canvas><button id="go">send a car</button>
+<script>
+/* scene units are the photo at 2560x1440. The car was photographed in place at x=1540 (scale 1). */
+const W=2560,H=1440;
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
+/* position along the road: X is distance along the street, x the screen position, s the size */
+const xOf=X=>(1540+X*4900/3360)/(1+X/3360), sOf=x=>(4900-x)/3360, yOf=x=>1310-.057*(x-1540);
+const SPEED=1300;
+let X=null,next=1200,last=0;
+const q=new URLSearchParams(location.search);
+document.getElementById('go').onclick=()=>{X=5600};
+
+function wheels(img){               /* bake a little rotational blur into the hubcaps so they read as turning */
+  const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+  const k=c.getContext('2d');k.drawImage(img,0,0);
+  for(const [cx,cy,rx,ry] of [[242,221,34,40],[678,204,32,38]]){
+    k.save();k.beginPath();k.ellipse(cx,cy,rx,ry,0,0,7);k.clip();
+    for(let i=1;i<14;i++){k.save();k.globalAlpha=1/(i+1);k.translate(cx,cy);k.scale(rx/ry,1);k.rotate(i*.09);k.scale(ry/rx,1);k.translate(-cx,-cy);k.drawImage(img,0,0);k.restore()}
+    k.restore();
+  }
+  return c;
+}
+function pool(x,y,rx,ry,rgb,a){
+  g.save();g.globalCompositeOperation='lighter';g.translate(x,y);g.scale(rx,ry);
+  const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,`rgba(${rgb},${a})`);gr.addColorStop(1,`rgba(${rgb},0)`);
+  g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();
+}
+const buf=document.createElement('canvas'),b=buf.getContext('2d');
+Promise.all([load('plate_web.jpg'),load('car_cut.png')]).then(([bg,raw])=>{
+  const car=wheels(raw);
+  function frame(ms){
+    const dpr=Math.min(devicePixelRatio,2),w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+    const z=Math.max(w/W,h/H);g.setTransform(z,0,0,z,(w-W*z)/2,(h-H*z)/2);
+    g.drawImage(bg,0,0,W,H);
+    const dt=Math.min(50,ms-last)/1000;last=ms;
+    if(X===null&&ms>next)X=5600;
+    if(q.has('X'))X=+q.get('X');
+    else if(X!==null){X-=SPEED*dt;if(X<-2300){X=null;next=ms+14000+Math.random()*14000}}
+    if(X!==null){
+      const x=xOf(X),s=sOf(x),y=yOf(x),smear=Math.abs(x-xOf(X+SPEED/90));
+      pool(x-600*s,y-14*s,330*s,34*s,'255,208,150',.17);                    /* headlights on the road */
+      g.save();g.translate(x-20*s,y-20*s);g.rotate(-.045);g.scale(440*s,34*s);   /* shadow under it */
+      const sh=g.createRadialGradient(0,0,0,0,0,1);sh.addColorStop(0,'rgba(0,0,0,.75)');sh.addColorStop(.65,'rgba(0,0,0,.5)');sh.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=sh;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();
+      /* sprite anchor: the point between the two tyres, (460,270) in the cut-out */
+      const bw=Math.ceil(car.width*s+smear+4),bh=Math.ceil(car.height*s+4);
+      buf.width=bw;buf.height=bh;
+      const n=smear>2?8:1;
+      for(let i=0;i<n;i++){b.globalAlpha=1/(i+1);b.drawImage(car,2+(n>1?i/(n-1):0)*smear,2,car.width*s,car.height*s)}
+      g.drawImage(buf,x-460*s-smear/2-2,y-270*s-2);
+      pool(x-384*s,y-106*s,62*s,40*s,'255,226,180',.35);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+});
+</script>

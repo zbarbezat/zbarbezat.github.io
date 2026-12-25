@@ -1,0 +1,97 @@
+<!doctype html>
+<meta charset="utf-8"><title>Street, drive-by</title>
+<style>
+body{margin:0;background:#000;overflow:hidden;font:13px Helvetica,Arial,sans-serif;color:#eee}
+canvas{display:block;width:100vw;height:100vh}
+button{position:fixed;right:14px;bottom:12px;background:#000a;color:#eee;border:0;padding:8px 12px;cursor:pointer;font:inherit}
+</style>
+<canvas id="c"></canvas><button id="go">send a car</button>
+<script>
+/* the car is pre-rendered in Blender from a camera matched to this photo (drive.py) */
+const W=2560,H=1440;
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const load=s=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=s});
+const q=new URLSearchParams(location.search);
+let start=null,next=1200;
+document.getElementById('go').onclick=()=>{start=performance.now()};
+/* every lamp and lit window wavers a little: [x, y, rx, ry, strength, speed, stutter] on the 2560x1440 photo */
+const LIGHTS=[[1135,782,60,66,.05,1,0],[2356,227,62,44,.035,.6,0],                 /* porch lantern, streetlamp */
+  [1020,850,48,100,.016,.7,0],[1020,670,56,34,.016,.7,0],[1226,777,78,145,.012,.45,0],   /* door glass, transom, front window */
+  [1227,421,66,105,.012,.4,0],[1272,1069,76,54,.016,.8,0],[220,208,66,120,.009,.35,0]];  /* study, basement, neighbour */
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const TVS=[[1936, 843, 47, 112], [497, 267, 96, 194]];
+function tvlight(g,ms){
+  TVS.forEach(([x,y,rx,ry],i)=>{                     /* a picture cutting every couple of seconds, eased so it never strobes */
+    const t=ms/1000/2.3+i*3.7,n=Math.floor(t),h=k=>{const s=Math.sin(k*91.7+i*13.1)*43758.5453;return s-Math.floor(s)};
+    const e=Math.min(1,(t-n)/.18),v=h(n-1)*(1-e)+h(n)*e-.5;
+    g.save();g.globalCompositeOperation=v>0?'lighter':'source-over';g.translate(x,y);g.scale(rx,ry);
+    const rgb=v>0?(h(n)>.5?'110,160,255':'170,190,240'):'6,9,20',al=Math.abs(v)*.17,gr=g.createRadialGradient(0,0,0,0,0,1);
+    gr.addColorStop(0,`rgba(${rgb},${al})`);gr.addColorStop(.6,`rgba(${rgb},${al*.6})`);gr.addColorStop(1,`rgba(${rgb},0)`);
+    g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();
+  });
+}
+function flicker(g,ms){
+  if(calm.matches)return;
+  tvlight(g,ms);
+  LIGHTS.forEach(([x,y,rx,ry,a,speed,stutter],i)=>{
+    const s=ms/1000*speed+i*7.3;
+    let f=.6*Math.sin(s*1.9)+.3*Math.sin(s*3.7+1.7)+.1*Math.sin(s*8.3+.4);   /* a slow waver, no jitter */
+    if(stutter&&Math.sin(s*.9)*Math.sin(s*.37+2)>.86)f-=1.6*(Math.sin(s*61)>0);          /* sodium lamp hiccup */
+    g.save();g.globalCompositeOperation=f>0?'lighter':'source-over';g.translate(x,y);g.scale(rx,ry);
+    const rgb=f>0?'255,188,105':'18,10,4',al=Math.min(.5,Math.abs(f)*a),gr=g.createRadialGradient(0,0,0,0,0,1);
+    gr.addColorStop(0,`rgba(${rgb},${al})`);gr.addColorStop(.55,`rgba(${rgb},${al*.55})`);gr.addColorStop(1,`rgba(${rgb},0)`);
+    g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();
+  });
+}
+function pool(x,y,rx,ry,rgb,a){
+  g.save();g.globalCompositeOperation='lighter';g.translate(x,y);g.scale(rx,ry);
+  const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,`rgba(${rgb},${a})`);gr.addColorStop(1,`rgba(${rgb},0)`);
+  g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();
+}
+(async()=>{
+  const meta=await (await fetch('drive5f/meta.json')).json();
+  const bg=await load('plate3d_film_web.jpg');
+  const imgs=await Promise.all(meta.frames.map(f=>load(`drive5f/f${String(f.i).padStart(3,'0')}.png`)));
+  const soften=(list)=>list.forEach((im,i)=>{                      /* soften each crop's edges so the shadow layer has no hard line */
+    const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+    x.globalCompositeOperation='destination-out';
+    const e=28;[[0,0,0,e,0,0,c.width,e],[0,c.height,0,c.height-e,0,c.height-e,c.width,e],[0,0,e,0,0,0,e,c.height],[c.width,0,c.width-e,0,c.width-e,0,e,c.height]]
+      .forEach(([a,b,d,f,rx,ry,rw,rh])=>{const gr=x.createLinearGradient(a,b,d,f);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(rx,ry,rw,rh)});
+    list[i]=c;
+  });
+  soften(imgs);
+  const tm=await (await fetch('tree2f/meta.json')).json();           /* the swaying ginkgo (tree.py), a seamless loop */
+  const tree=await Promise.all([...Array(tm.n).keys()].map(i=>load(`tree2f/f${String(i).padStart(3,'0')}.png`)));
+  soften(tree);
+  const k=W/meta.res[0], dur=meta.frames.length/meta.fps*1000;
+  function frame(ms){
+    const dpr=Math.min(devicePixelRatio,2),w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+    const z=Math.max(w/W,h/H);g.setTransform(z,0,0,z,(w-W*z)/2,(h-H*z)/2);
+    g.drawImage(bg,0,0,W,H);
+    flicker(g,ms);
+    {const im=tree[q.has('t')?+q.get('t'):Math.floor(ms/1000*tm.fps)%tm.n],s=W/tm.res[0];g.drawImage(im,tm.x*W,tm.y*H,im.width*s,im.height*s);}
+    if(start===null&&ms>next)start=ms;
+    let n=null;
+    if(q.has('n'))n=+q.get('n');
+    else if(start!==null){n=Math.floor((ms-start)/1000*meta.fps);if(n>=meta.frames.length){n=null;start=null;next=ms+14000+Math.random()*14000}}
+    if(n!==null&&n>=0){
+      const f=meta.frames[n],img=imgs[n],d=f.d;
+      pool(f.pool[0]*W,f.pool[1]*H,2600/d*1.6,2600/d*.16,'255,214,160',.16);    /* headlights on the road */
+      g.drawImage(img,f.x*W,f.y*H,img.width*k,img.height*k);
+      pool(f.lamp[0]*W,f.lamp[1]*H,900/d,600/d,'255,226,180',.3);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<!-- 40 mm corner falloff and Portra grain, over whatever is on screen -->
+<div id="vig" style="position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse 75% 75% at 50% 48%,rgba(12,10,14,0) 55%,rgba(12,10,14,.16) 82%,rgba(12,10,14,.38) 100%)"></div>
+<div id="grain" style="position:fixed;inset:-256px;z-index:3;pointer-events:none;opacity:.13;mix-blend-mode:overlay;will-change:transform"></div>
+<script>(()=>{const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),d=x.createImageData(n,n);
+for(let i=0;i<d.data.length;i+=4){const v=128+(Math.random()+Math.random()+Math.random()-1.5)*66;d.data[i]=v+(Math.random()-.5)*14;d.data[i+1]=v;d.data[i+2]=v+(Math.random()-.5)*14;d.data[i+3]=255}
+x.putImageData(d,0,0);const el=document.getElementById('grain');el.style.backgroundImage=`url(${c.toDataURL()})`;
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{el.style.transform=`translate(${Math.random()*220|0}px,${Math.random()*220|0}px)`},83)})();</script>
+
+<div style="position:fixed;left:12px;bottom:8px;font-size:11px;opacity:.6">Car model: "FREE 1997-1999 Toyota Camry" by Romanov_13, CC BY 4.0, modified</div>

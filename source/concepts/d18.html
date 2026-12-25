@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>zak barbezat</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@300;400&display=swap" rel="stylesheet">
+<style>
+html{background:#1f50a8;color:#0a0d1f}*{box-sizing:border-box;margin:0}
+body{font-family:"Zen Maru Gothic",sans-serif;font-weight:400}
+.hero{position:relative;height:100svh;min-height:560px;overflow:hidden}
+.name{position:absolute;left:2rem;top:1.4rem;font-weight:300;font-size:2.6rem;letter-spacing:-.01em}
+.info{position:absolute;left:2rem;bottom:1.4rem;font-size:.98rem;line-height:1.7}
+.nav{position:absolute;right:2rem;bottom:1.4rem;display:flex;gap:2rem}
+a{color:inherit;text-decoration:none}
+.art{position:absolute;left:1vw;right:1vw;top:9svh;bottom:12svh}
+svg{width:100%;height:100%;display:block;overflow:visible}
+.piece{filter:drop-shadow(0 6px 10px rgba(5,10,40,.35))}
+.lab{font:400 15px "Zen Maru Gothic";fill:#0a0d1f}
+.tag rect{fill:#f4efe2}.tag{cursor:pointer}.tag:hover rect{fill:#fff}
+.ld{stroke:#f4efe2;stroke-width:1.4;fill:none}
+.credit{position:absolute;right:2rem;top:1.6rem;font-size:.72rem;opacity:.7;text-align:right;line-height:1.5}
+</style></head><body>
+<section class="hero"><h1 class="name">zak barbezat</h1>
+<div class="art"><svg viewBox="0 0 1340 650" preserveAspectRatio="xMidYMax meet" id="s">
+<defs>
+<clipPath id="cWP"><rect x="330" y="270" width="1020" height="640"/></clipPath>
+<clipPath id="cTree"><rect x="0" y="0" width="560" height="1700"/></clipPath>
+<clipPath id="cSH"><rect x="590" y="0" width="978" height="1700"/></clipPath>
+</defs>
+<!-- West Philly gables -->
+<g class="piece" transform="translate(30 250) scale(.6) translate(-330 -270)"><image href="img/Row_Houses_West_Philly.jpg" width="1600" height="1200" clip-path="url(#cWP)"/></g>
+<!-- ginkgo + brick -->
+<g class="piece" transform="translate(655 28) scale(.36)"><image href="img/Society_Hill_rowhomes.jpg" width="1568" height="2351" clip-path="url(#cTree)"/></g>
+<!-- Society Hill strip -->
+<g class="piece" transform="translate(860 28) scale(.36) translate(-590 0)"><image href="img/Society_Hill_rowhomes.jpg" width="1568" height="2351" clip-path="url(#cSH)"/></g>
+<image id="gt" class="piece" href="img/jm_nobg.jpg" x="1130" y="250" width="170" height="392" preserveAspectRatio="xMidYMid meet"/>
+<g class="tag" data-h="#work"><path class="ld" d="M935 85H1010"/><rect x="1010" y="70" width="60" height="26" rx="13"/><text class="lab" x="1022" y="88">work</text></g>
+<g class="tag" data-h="#music"><path class="ld" d="M955 285H1010"/><rect x="1010" y="270" width="66" height="26" rx="13"/><text class="lab" x="1022" y="288">music</text></g>
+<g class="tag" data-h="#writing"><path class="ld" d="M955 440H1010"/><rect x="1010" y="425" width="74" height="26" rx="13"/><text class="lab" x="1022" y="443">writing</text></g>
+<g class="tag" data-h="#contact"><path class="ld" d="M945 560H1010"/><rect x="1010" y="545" width="78" height="26" rx="13"/><text class="lab" x="1022" y="563">contact</text></g>
+</svg></div>
+<div class="info">programmer and musician<br>in philadelphia, pa<br>plays in ps2<br>emerging technologies, abim</div>
+<nav class="nav"><a href="#work">work</a><a href="#music">music</a><a href="#writing">writing</a><a href="#contact">contact</a></nav>
+<div class="credit">photos: Axcordion (CC BY-SA 3.0) · Kelly Anne Martin (CC BY-SA 2.0) · Dirk-X (CC BY-SA 4.0), via Wikimedia Commons</div>
+</section>
+<script>
+document.querySelectorAll('.tag').forEach(t=>t.onclick=()=>location.hash=t.dataset.h);
+// guitar: knock out the white background and warm the red body to a natural finish
+const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+const d=x.getImageData(0,0,c.width,c.height),p=d.data,W=c.width,H=c.height,seen=new Uint8Array(W*H),st=[];
+const near=i=>p[i]>228&&p[i+1]>228&&p[i+2]>228;
+for(let X=0;X<W;X++){st.push(X,X+(H-1)*W)}for(let Y=0;Y<H;Y++){st.push(Y*W,Y*W+W-1)}
+while(st.length){const k=st.pop();if(seen[k])continue;seen[k]=1;if(!near(k*4))continue;p[k*4+3]=0;const px=k%W,py=(k/W)|0;if(px>0)st.push(k-1);if(px<W-1)st.push(k+1);if(py>0)st.push(k-W);if(py<H-1)st.push(k+W)}
+for(let i=0;i<p.length;i+=4){if(p[i+3]===0)continue;const r=p[i],g=p[i+1],b=p[i+2];if(r>g*1.7&&r>b*1.7){const l=Math.min(1,(r*.6+g*.3+b*.1)/255*1.25);p[i]=120+l*125;p[i+1]=80+l*112;p[i+2]=40+l*82}}
+x.putImageData(d,0,0);document.getElementById('gt').setAttribute('href',c.toDataURL())};im.src='img/jm_nobg.jpg';
+</script></body></html>

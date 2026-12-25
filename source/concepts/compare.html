@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8"><title>Basement: render vs photo pass</title>
+<style>
+body{margin:0;background:#111;color:#eee;font:14px/1.4 Helvetica,Arial,sans-serif;display:grid;place-items:center;min-height:100vh}
+figure{margin:0;position:relative;width:min(100vw,177.7vh);aspect-ratio:16/9;overflow:hidden}
+img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+#top{clip-path:inset(0 50% 0 0)}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+#bar{position:absolute;top:0;bottom:0;left:50%;width:1px;background:#fff}
+span{position:absolute;bottom:12px;padding:3px 8px;background:#000a}
+</style>
+<figure>
+  <img src="img/basement_photo.jpg" alt="photo pass">
+  <img id="top" src="img/hq/basement.jpg" alt="Blender render">
+  <div id="bar"></div>
+  <span style="left:12px">Blender render</span><span style="right:12px">AI photo pass</span>
+  <input type="range" min="0" max="100" value="50" step="0.1" aria-label="compare">
+</figure>
+<script>
+document.querySelector('input').oninput=e=>{const v=+e.target.value;
+document.getElementById('top').style.clipPath=`inset(0 ${100-v}% 0 0)`;document.getElementById('bar').style.left=v+'%'}
+</script>
