@@ -1,62 +1,341 @@
-<!doctype html>
-<html lang="en" data-s="a">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>zak barbezat</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zak Barbezat</title>
 <meta name="description" content="Zak Barbezat: programmer and musician in Philadelphia.">
-<meta name="theme-color" content="#1f50a8">
+<meta name="theme-color" content="#07090e">
+<meta property="og:title" content="Zak Barbezat"><meta property="og:description" content="Programmer and musician in Philadelphia.">
+<meta property="og:url" content="https://zbarbezat.com/"><meta property="og:image" content="https://zbarbezat.com/assets/street/card.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/site.css?v=4">
-</head>
-<body>
-<svg width="0" height="0" style="position:absolute"><defs>
-<filter id="boil" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence id="bt" type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/></filter>
-<filter id="wash" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="3" seed="6" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" result="d"/><feGaussianBlur in="d" stdDeviation=".5" result="b"/><feMorphology in="b" operator="erode" radius="2" result="e"/><feComposite in="b" in2="e" operator="out" result="rim"/><feColorMatrix in="rim" type="matrix" values=".7 0 0 0 0 0 .7 0 0 0 0 0 .7 0 0 0 0 0 0 .3 0" result="rd"/><feMerge><feMergeNode in="b"/><feMergeNode in="rd"/></feMerge></filter>
-<filter id="cloudf" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="3" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="24" result="d"/><feGaussianBlur in="d" stdDeviation="2.6"/></filter></defs></svg>
+<style>
+:root{--paper:#f3ebda;--ease:cubic-bezier(.62,0,.2,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#07090e;color:var(--paper);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+.view,.room{position:fixed;inset:0;overflow:hidden}
+.stage{position:absolute;will-change:transform}
+.stage img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tod img{opacity:0;transition:opacity 1.6s}
+#street{transform-origin:0 0}
+.close{position:absolute;pointer-events:none}
+.spot{position:absolute;width:3.2%;aspect-ratio:1/1.4;transform:translate(-50%,-50%);border:0;background:none;cursor:pointer;outline:none}
+.spot::after{content:"";position:absolute;inset:-18%;border-radius:40%;background:radial-gradient(closest-side,rgba(255,214,150,.6),transparent);opacity:0;transition:opacity .45s;mix-blend-mode:screen}
+.spot.on::after,.spot:hover::after,.spot:focus-visible::after{opacity:1}
+.spot span{position:absolute;left:50%;top:-26px;transform:translateX(-50%);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--paper);opacity:0;transition:opacity .35s;white-space:nowrap;text-shadow:0 1px 8px #000}
+.spot.on span,.spot:hover span,.spot:focus-visible span{opacity:1}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(14,14,18,.26),transparent 22%,transparent 62%,rgba(14,14,18,.55)),linear-gradient(90deg,rgba(14,14,18,.24),transparent 38%)}
+.ui{transition:opacity .6s}
+header{position:fixed;left:clamp(18px,3.4vw,52px);right:clamp(18px,3.4vw,52px);top:clamp(16px,2.8vw,38px);display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;z-index:5;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+h1{font-weight:500;font-size:clamp(20px,2.1vw,28px);letter-spacing:-.01em;cursor:pointer}
+nav{display:flex;gap:clamp(16px,2.2vw,34px)}
+nav button,.times button,.back{font:inherit;color:var(--paper);background:none;border:0;cursor:pointer;padding:4px 0;opacity:.75;letter-spacing:.03em}
+nav button{font-size:clamp(13px,1.05vw,15px)}
+nav button:hover,nav button[aria-current=true],.times button:hover,.times button[aria-pressed=true],.back:hover{opacity:1}
+nav button[aria-current=true],.times button[aria-pressed=true]{box-shadow:0 1px 0 currentColor}
+.intro{position:fixed;left:clamp(18px,3.4vw,52px);bottom:clamp(20px,3.6vw,50px);z-index:4;font-family:Georgia,"Times New Roman",serif;font-size:clamp(22px,2.7vw,40px);line-height:1.12;max-width:15em}
+.times{position:fixed;right:clamp(18px,3.4vw,52px);bottom:clamp(20px,3.6vw,50px);z-index:4;display:flex;gap:14px}
+.times button{font-size:12px}
+.room{visibility:hidden;z-index:2;background:#07090e}
+.room .stage{will-change:transform}
+#frame{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}
+.panel{position:absolute;left:clamp(18px,3.4vw,52px);bottom:clamp(20px,3.6vw,50px);max-width:min(30em,86vw);opacity:0;transform:translateY(10px);transition:opacity .7s,transform .7s;text-shadow:0 1px 12px rgba(0,0,0,.8)}
+.room .panel{pointer-events:none}.room.show .panel{opacity:1;transform:none;pointer-events:auto}
+.panel h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(30px,4vw,56px);margin-bottom:10px}
+.panel p{font-size:15px;line-height:1.6;opacity:.86}
+.panel a{color:var(--paper);text-underline-offset:3px}
+.panel ul{list-style:none;padding:0;margin-top:12px;font-size:15px;line-height:1.9}
+.back{display:block;margin-top:18px;font-size:13px}
+@media(max-width:700px){.times{top:96px;bottom:auto}}
+@media(prefers-reduced-motion:reduce){.panel{transition:none}}
+.room[data-r=music] .shade{background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 20%,transparent 62%,rgba(0,0,0,.4)),linear-gradient(90deg,rgba(0,0,0,.3),transparent 36%)}
+.times{display:none}
+.credit{position:fixed;right:12px;bottom:8px;font-size:10px;opacity:.45;z-index:4}
+details.credit{opacity:1;text-align:right}.credit summary{cursor:pointer;list-style:none;opacity:.45}.credit summary::-webkit-details-marker{display:none}
+.credit p{margin:6px 0 0;padding:10px 12px;max-width:min(640px,calc(100vw - 24px));max-height:60vh;overflow:auto;background:rgba(12,10,14,.9);color:var(--paper);text-align:left;line-height:1.5}
+/* each room is the opening shot; what there is to read scrolls up over it while the lights go down */
+header{pointer-events:none}header>*{pointer-events:auto}
+.dim{position:absolute;inset:0;background:#0b0a0d;opacity:0;pointer-events:none;transition:opacity .26s}
+.room.show .dim{transition:none}
+.scroll{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:none;outline:none;scrollbar-width:none;
+  opacity:0;pointer-events:none;transition:opacity .24s;
+  -webkit-mask-image:linear-gradient(transparent var(--head,72px),#000 calc(var(--head,72px) + 40px));mask-image:linear-gradient(transparent var(--head,72px),#000 calc(var(--head,72px) + 40px))}
+.scroll::-webkit-scrollbar{display:none}
+.room.show .scroll{opacity:1;pointer-events:auto;transition:opacity .7s}
+.open{min-height:100%;display:flex;align-items:flex-end;padding:calc(var(--head,72px) + 40px) clamp(18px,3.4vw,52px) clamp(20px,3.6vw,50px)}
+.open .panel{position:static}
+.after{display:flex;gap:28px;align-items:baseline;margin-top:18px}.after .back{margin:0}
+.next{font:inherit;font-size:15px;color:var(--paper);background:none;border:0;padding:4px 0;cursor:pointer;box-shadow:0 1px 0 currentColor}
+.more{padding:clamp(24px,8vh,90px) clamp(18px,3.4vw,52px) clamp(60px,14vh,140px);max-width:1080px;min-height:calc(100% - var(--head,72px))}
+.more section{display:grid;grid-template-columns:minmax(7em,1fr) minmax(0,3fr);column-gap:32px;margin-bottom:clamp(52px,9vh,92px)}
+.more h3{font-weight:400;font-size:15px;line-height:1.6;opacity:.66;padding-top:.2em}
+.more h4{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(28px,3vw,42px);line-height:1.1;margin-bottom:14px}
+.more .links+h4{margin-top:56px}
+.more p,.more li{font-size:clamp(17px,1.3vw,19px);line-height:1.6;max-width:36em}
+.more p+p{margin-top:1em}.more ul{padding:0;list-style:none;margin-top:1em}
+.more a{color:var(--paper);text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:rgba(243,235,218,.45)}.more a:hover{text-decoration-color:currentColor}
+.links{display:flex;flex-wrap:wrap;gap:4px 24px}
+.scroll :focus-visible{outline:1px solid var(--paper);outline-offset:4px}
+@media(max-width:700px){.more section{display:block}.more h3{margin-bottom:14px}.links a,.next,.after .back{padding:8px 0}}
+@media(prefers-reduced-motion:reduce){.scroll,.room.show .scroll,.dim{transition:none}}
+</style>
 
-<main>
-<section class="hero" data-s="a" id="top">
-<h1 class="name">zak barbezat</h1>
-<div class="art"><svg id="art" viewBox="0 130 1340 620" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Line drawing of a row of Philadelphia rowhouses, one cut away into four floors: work, music, writing and contact"></svg></div>
-<div class="info">programmer and musician<br>in philadelphia, pa<br>plays in ps2<br>emerging technologies, abim</div>
-<nav class="nav" aria-label="Sections"><a href="#work">work</a><a href="#music">music</a><a href="#writing">writing</a><a href="#contact">contact</a></nav>
-</section>
+<div class="view"><div class="stage" id="street">
+  <div class="tod"><canvas id="sc" width="3840" height="2160" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+</div><div class="shade"></div></div>
 
-<section class="sec" data-s="a" id="work" style="--room:#e6d9b8"><div class="head"><h2>work</h2><svg class="icon" viewBox="0 0 120 80" aria-hidden="true"><path d="M22 54V14h76v40M12 62h96M12 62l6-8h84l6 8z"/><path d="M32 28l8 6-8 6M46 40h12" /></svg></div><div class="body">
+<svg id="frame" aria-hidden="true"></svg>
+
+<header><h1 tabindex="0">Zak Barbezat</h1><nav></nav></header>
+<p class="intro ui">Programmer and musician in Philadelphia.</p>
+<div class="times ui" aria-label="Time of day"><button data-t="auto">now</button><button data-t="dawn">dawn</button><button data-t="day">day</button><button data-t="dusk">dusk</button><button data-t="night">night</button></div>
+
+<section class="room" data-r="work"><div class="stage"><img src="/assets/rooms/work_model.jpg?v=3" alt="A walnut desk under a window at dusk, with a laptop and monitor full of code"></div><div class="shade"></div><div class="dim"></div><div class="scroll" tabindex="-1"><div class="open"><div class="panel"><h2>Work</h2>
+<p>Emerging technologies at ABIM.</p><div class="after"><button class="next">Read more ↓</button><button class="back">← back to the street</button></div></div></div><div class="more"><section><h3>Now</h3><div>
+<p>I'm a software engineer on the Emerging Technologies team at ABIM, the American Board of Internal Medicine. Most of it stays under wraps. I'll post what I can.</p>
+<p class="links"><a href="https://www.linkedin.com/in/edward-barbezat/">The longer history is on LinkedIn</a></p>
+</div></section>
+<section><h3>This site</h3><div>
+<p>The street and the rooms are 3D scenes built in Blender. The moves through the windows are filmed in those scenes, and the lamps, the steam and the record run live in your browser. The street goes dark when your evening does.</p>
+</div></section><button class="back">← back to the street</button></div></div></section>
+<section class="room" data-r="music"><div class="stage"><img src="/assets/rooms/basement_model.jpg?v=15" alt="A dim basement set up for a show, strung with Christmas lights"></div><div class="shade"></div><div class="dim"></div><div class="scroll" tabindex="-1"><div class="open"><div class="panel"><h2>Music</h2>
+<p>I play in PS2. <a href="https://open.spotify.com/artist/1AAg1nAS5h1U0UrcKzPvFh">Spotify</a> · <a href="https://www.instagram.com/ps2band.phl">Instagram</a></p><div class="after"><button class="next">Read more ↓</button><button class="back">← back to the street</button></div></div></div><div class="more"><section><h3>Active</h3><div>
+<h4>PS2</h4>
+<p class="links"><a href="https://open.spotify.com/artist/1AAg1nAS5h1U0UrcKzPvFh">Spotify</a><a href="https://www.instagram.com/ps2band.phl">Instagram</a></p>
+</div></section>
+<section><h3>Archived</h3><div>
+<h4>Kayfabe</h4>
+<p>A loud faux J-rock band, originally called Take Your World. We played our first show under that name at Pete's Candy Store in Brooklyn, and put out one EP, <i>Who You Deserve to Be</i>, in June 2025 before calling it.</p>
+<p class="links"><a href="https://kayfabephl.bandcamp.com/album/who-you-deserve-to-be">Bandcamp</a><a href="https://www.instagram.com/kayfabe.phl">Instagram</a></p>
+<h4>Valley Hearts</h4>
+<p>An indie rock band with two of my closest high school friends and an amazing singer I met on Craigslist who shares a love for Built to Spill and the Archers of Loaf. Our first show was at Soundbank in Phoenixville, which is gone now too.</p>
+<p>We wrote and recorded several songs between the fall of 2021 and the spring of 2022. I finally mixed the best of them and released the EP in November 2024.</p>
+<p class="links"><a href="https://zakbarbezat.bandcamp.com/album/valley-hearts">Bandcamp</a><a href="https://open.spotify.com/artist/1L4mXPlpoWhpA5kQoGDdYw">Spotify</a></p>
+</div></section>
+<section><h3>Video</h3><div>
+<p class="links"><a href="https://www.youtube.com/@zakbarbezat">YouTube</a></p>
+</div></section><button class="back">← back to the street</button></div></div></section>
+<section class="room" data-r="about"><div class="stage"><img src="/assets/rooms/about_model.jpg?v=6" alt="A front parlor at night: an armchair, a floor lamp, a record player and a window onto the street"></div><div class="shade"></div><div class="dim"></div><div class="scroll" tabindex="-1"><div class="open"><div class="panel"><h2>About</h2>
+<p>Programmer and musician in Philadelphia.</p><div class="after"><button class="next">Read more ↓</button><button class="back">← back to the street</button></div></div></div><div class="more"><section><h3>Me</h3><div>
 <p>I'm a programmer based in Philadelphia. I play in bands around the city and follow the Sixers, for better or worse.</p>
-<p>I'm a software engineer on ABIM's Emerging Technologies team, exploring how AI and large language models can support physician board certification and medical education. Most of it stays under wraps. I'll post what I can.</p>
-<p>I studied computer science with a minor in music performance at Drexel, class of 2020. The longer history is on <a href="https://www.linkedin.com/in/edward-barbezat/">LinkedIn</a>.</p>
+<p>I studied computer science with a minor in music performance at Drexel, class of 2020.</p>
 </div></section>
-
-<section class="sec" data-s="b" id="music" style="--room:#d6aa8a"><div class="head"><h2>music</h2><svg class="icon" viewBox="0 0 120 80" aria-hidden="true"><path d="M10 74V36h62v38zM10 46h62M22 40l.1 0M34 40l.1 0M46 40l.1 0M58 40l.1 0"/><path d="M84 70l8-34c1-5 8-6 11-2l4 6c3 4 0 9-5 9h-4l-8 24z"/><path d="M108 16l8-10M96 30l16-24"/></svg></div><div class="body">
-<ul class="list">
-<li><span><a href="https://open.spotify.com/artist/1AAg1nAS5h1U0UrcKzPvFh">PS2</a> &middot; <a href="https://instagram.com/ps2band.phl">instagram</a></span><span>active</span></li>
-<li><span><a href="https://kayfabephl.bandcamp.com/album/who-you-deserve-to-be">Kayfabe, Who You Deserve to Be</a> &middot; <a href="https://instagram.com/kayfabe.phl">instagram</a></span><span>2025</span></li>
-<li><span><a href="https://zakbarbezat.bandcamp.com/album/valley-hearts">Valley Hearts</a> &middot; <a href="https://open.spotify.com/artist/1L4mXPlpoWhpA5kQoGDdYw">spotify</a></span><span>2024</span></li>
-</ul>
-<p class="note">PS2 is the one that's active. Kayfabe was a loud faux J-rock band, formerly Take Your World, and it's done after one EP. Valley Hearts was indie rock for fans of Built to Spill and Archers of Loaf; I mixed and released our EP on November 8th, 2024, and the band is no longer active.</p>
-</div></section>
-
-<section class="sec" data-s="c" id="writing" style="--room:#b9c7b0"><div class="head"><h2>writing</h2><svg class="icon" viewBox="0 0 120 80" aria-hidden="true"><path d="M10 20c20-6 36-4 50 4v46c-14-8-30-10-50-4zM110 20c-20-6-36-4-50 4v46c14-8 30-10 50-4z"/><path d="M20 34c10-3 20-2 30 2M20 44c10-3 20-2 30 2M70 36c10-4 20-5 30-2M70 46c10-4 20-5 30-2"/></svg></div><div class="body">
+<section><h3>Writing</h3><div>
 <p>I miss an era when blogging was more prevalent, so this is hopefully my little way of bringing that back. Nothing is posted yet. Here's what I intend to yap about:</p>
-<ul class="plain"><li>Music, my bands, and creative projects</li><li>NBA basketball and general sports stuff</li><li>Programming and the weird world around it</li><li>Life, random thoughts, and current happenings that catch my eye</li></ul>
+<ul><li>Music, my bands, and creative projects</li><li>NBA basketball and general sports stuff</li><li>Programming and the weird world around it</li><li>Life, random thoughts, and whatever news catches my eye</li></ul>
 </div></section>
+<section><h3>Elsewhere</h3><div>
+<p class="links"><a href="https://www.youtube.com/@zakbarbezat">YouTube</a><a href="https://bsky.app/profile/zakary.bsky.social">Bluesky</a><a href="https://www.linkedin.com/in/edward-barbezat/">LinkedIn</a></p>
+</div></section><button class="back">← back to the street</button></div></div></section>
+<section class="room" data-r="contact"><div class="stage"><img src="/assets/rooms/contact_model.jpg?v=3" alt="The front vestibule of a rowhouse, with letters on the tile floor"></div><div class="shade"></div><div class="dim"></div><div class="scroll" tabindex="-1"><div class="open"><div class="panel"><h2>Contact</h2>
+<p>Want to collaborate or just chat about something?</p>
+<ul><li><a href="mailto:zbarbezat@gmail.com">zbarbezat@gmail.com</a></li><li><a href="https://bsky.app/profile/zakary.bsky.social">Bluesky</a></li><li><a href="https://www.youtube.com/@zakbarbezat">YouTube</a></li><li><a href="https://www.linkedin.com/in/edward-barbezat/">LinkedIn</a></li></ul><div class="after"><button class="back">← back to the street</button></div></div></div></div></section>
 
-<section class="sec" data-s="d" id="contact" style="--room:#d8c2bd"><div class="head"><h2>contact</h2><svg class="icon" viewBox="0 0 120 80" aria-hidden="true"><path d="M12 14h96v58H12zM12 14l48 34 48-34M12 72l36-30M108 72L72 42"/></svg></div><div class="body">
-<p>Want to collaborate or just chat about something? Email me, or find me here.</p>
-<ul class="list">
-<li><a href="mailto:zbarbezat@gmail.com">email</a><span>zbarbezat@gmail.com</span></li>
-<li><a href="https://www.youtube.com/@zakbarbezat">youtube</a><span>@zakbarbezat</span></li>
-<li><a href="https://bsky.app/profile/zakary.bsky.social">bluesky</a><span>@zakary</span></li>
-<li><a href="https://www.linkedin.com/in/edward-barbezat/">linkedin</a><span></span></li>
-</ul>
-</div></section>
-</main>
-<footer><span>philadelphia, pa</span><a href="#top">back to the street &uarr;</a></footer>
-<script src="/assets/js/site.js?v=7"></script>
-</body>
+<script>
+const QUADS = {"work": [[0.4652, 0.2133], [0.4934, 0.2274], [0.4934, 0.3698], [0.4652, 0.3599]], "about": [[0.4598, 0.4624], [0.4984, 0.4722], [0.4984, 0.6146], [0.4598, 0.6104]], "music": [[0.477, 0.7111], [0.523, 0.7111], [0.523, 0.7694], [0.477, 0.7694]], "contact": [[0.3797, 0.4935], [0.4176, 0.5029], [0.4176, 0.691], [0.3797, 0.6898]]};
+const T = {"work": [0.4793, 0.2926], "about": [0.4791, 0.5399], "music": [0.5, 0.7402], "contact": [0.3987, 0.5943]};
+const ORDER=['about','work','music','contact'];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const street=$('#street'), nav=$('nav');
+let cur=null, mode='auto', timer;
+
+ORDER.forEach(k=>{
+  const b=document.createElement('button'); b.textContent=k; b.dataset.k=k; nav.append(b);
+  const s=document.createElement('button'); s.className='spot'; s.dataset.k=k; s.innerHTML=`<span>${k}</span>`; s.setAttribute('aria-label',k);
+  s.style.left=T[k][0]*100+'%'; s.style.top=T[k][1]*100+'%'; street.append(s);
+  b.onclick=s.onclick=()=>location.hash=k;
+  b.onpointerenter=b.onfocus=()=>s.classList.add('on'); b.onpointerleave=b.onblur=()=>s.classList.remove('on');
+});
+
+/* cover-fit every 16:9 stage; on tall screens keep the doors and windows in frame */
+function fit(){
+  const vw=innerWidth, vh=innerHeight, w=Math.max(vw,vh*16/9), h=w*9/16;
+  $$('.stage').forEach(el=>{
+    const room=el.closest('.room'), tall=vw<vh;
+    const fx = !tall ? .5 : room ? ({work:.37,music:.52,about:.312,contact:.524}[room.dataset.r]) : .44;
+    Object.assign(el.style,{width:w+'px',height:h+'px',left:Math.min(0,Math.max(vw-w,vw/2-fx*w))+'px',top:(vh-h)/2+'px'});
+  });
+}
+
+/* the street follows the visitor's clock, blending between neighbouring renders */
+function mix(hour){
+  const K=[[0,'night'],[5,'night'],[6.5,'dawn'],[8.5,'day'],[16,'day'],[17.75,'dusk'],[19,'dusk'],[20.25,'night'],[24,'night']];
+  let i=0; while(hour>=K[i+1][0]) i++;
+  const [a,A]=K[i],[b,B]=K[i+1], f=(hour-a)/(b-a);
+  return {from:A,to:B,f:A===B?0:f};
+}
+function paint(){}
+$$('.times button').forEach(b=>b.onclick=()=>{mode=b.dataset.t;paint()});
+
+/* camera: one continuous move through the opening. p = 0 on the street, 1 inside the room */
+
+const clamp=v=>Math.max(0,Math.min(1,v)), smooth=(a,b,v)=>{const x=clamp((v-a)/(b-a));return x*x*(3-2*x)}, lerp=(a,b,f)=>a+(b-a)*f;
+const ASPECT={work:.66,about:.52,contact:.34,music:2.1};               /* real width / height of each opening */
+function frame(k,p){
+  const vw=innerWidth, vh=innerHeight, W=parseFloat(street.style.width), H=parseFloat(street.style.height), L=parseFloat(street.style.left), Tp=parseFloat(street.style.top);
+  const q=QUADS[k].map(([x,y])=>[L+x*W, Tp+y*H]);
+  const c0=[0,1].map(i=>(q[0][i]+q[1][i]+q[2][i]+q[3][i])/4);
+  const h0=((q[3][1]-q[0][1])+(q[2][1]-q[1][1]))/2, asp=ASPECT[k], h1=Math.max(vh,vw/asp)*1.3;
+  const e=p*p*p*(p*(p*6-15)+10);                                      /* ease in and out */
+  const s=h0*Math.pow(h1/h0,e), w=(1-h0/s)/(1-h0/h1);                 /* steady dolly: size grows exponentially */
+  const c=[lerp(c0[0],vw/2,w), lerp(c0[1],vh/2,w)];
+  /* affine only (zoom + straighten): a true perspective warp sends the far end of the block to infinity */
+  const u=[0,1].map(n=>((q[1][n]-q[0][n])+(q[2][n]-q[3][n]))/2), v=[0,1].map(n=>((q[3][n]-q[0][n])+(q[2][n]-q[1][n]))/2);
+  const det=u[0]*v[1]-v[0]*u[1], tu=asp*h0, tv=h0, turn=w*.85;
+  const R=[tu*v[1]/det, -tu*v[0]/det, -tv*u[1]/det, tv*u[0]/det];        /* maps the window's edges to upright */
+  const M=[lerp(1,R[0],turn), lerp(0,R[1],turn), lerp(0,R[2],turn), lerp(1,R[3],turn)], z=s/h0;
+  const A=z*M[0], C=z*M[1], B=z*M[2], D=z*M[3];
+  const to=([x,y])=>[c[0]+A*(x-c0[0])+C*(y-c0[1]), c[1]+B*(x-c0[0])+D*(y-c0[1])];
+  const d=q.map(to), o=to([L,Tp]);
+  street.style.transform = p ? `matrix(${A},${B},${C},${D},${o[0]-L},${o[1]-Tp})` : '';
+
+  if(p){ /* only keep the part of the facade that can be on screen, so the browser can still draw it */
+    const reach=h0*Math.max(1.4, 1.25*Math.max(vw,vh)/s), cx=c0[0]-L, cy=c0[1]-Tp;
+    const x0=Math.max(0,cx-reach), x1=Math.min(W,cx+reach), y0=Math.max(0,cy-reach), y1=Math.min(H,cy+reach);
+    street.style.clipPath=`polygon(${x0}px ${y0}px,${x1}px ${y0}px,${x1}px ${y1}px,${x0}px ${y1}px)`;
+  } else street.style.clipPath='';
+  const room=$(`.room[data-r=${k}]`), st=room.querySelector('.stage'), door=k==='contact';
+  const glass = door ? 1 : smooth(.0,.26,p);
+  const open = door ? smooth(.02,.42,p) : 1;                          /* the front door swings open */
+  const hole = door ? [d[0],[lerp(d[0][0],d[1][0],open),lerp(d[0][1],d[1][1],open)],[lerp(d[3][0],d[2][0],open),lerp(d[3][1],d[2][1],open)],d[3]] : d;
+  room.style.visibility = p>0?'visible':'hidden';
+  room.style.opacity = door ? (p>0.02?1:0) : glass;
+  room.style.clipPath = p>=1 ? 'none' : `polygon(${hole.map(([x,y])=>`${x}px ${y}px`).join(',')})`;
+  const qw=Math.hypot(d[1][0]-d[0][0],d[1][1]-d[0][1]), k0=Math.min(1,Math.max(qw/vw,h0/vh)*1.7);
+  const r=lerp(k0,1,Math.pow(w,.9)), rc=[lerp(c[0],vw/2,w), lerp(c[1],vh/2,w)];
+  st.style.transformOrigin=`${vw/2-parseFloat(st.style.left)}px ${vh/2-parseFloat(st.style.top)}px`;
+  st.style.transform = p>=1 ? '' : `translate(${rc[0]-vw/2}px,${rc[1]-vh/2}px) scale(${r})`;
+  room.classList.toggle('show',p>.9);
+
+  const svg=$('#frame'), fo = door ? 0 : glass*(1-smooth(.5,.8,p));    /* mullions you pass between */
+  if(!p||fo<=0){svg.innerHTML='';return}
+  const mid=(a,b,f=.5)=>[lerp(a[0],b[0],f),lerp(a[1],b[1],f)];
+  const bars = k==='music' ? [1/3,2/3].map(f=>[mid(d[0],d[1],f),mid(d[3],d[2],f)]) : [[mid(d[0],d[1]),mid(d[3],d[2])],[mid(d[0],d[3]),mid(d[1],d[2])]];
+  svg.style.opacity=fo;
+  svg.innerHTML=`<polygon points="${d.map(x=>x.join(',')).join(' ')}" fill="none" stroke="#190f0a" stroke-width="${s*.04}" stroke-linejoin="round"/>`+
+    bars.map(([a,b])=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#190f0a" stroke-width="${s*.022}"/>`).join('');
+}
+
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+let at=null, prog=0, want=null, raf=0, last=0;
+function chrome(){
+  const inside=want||(at&&prog>0);
+  $$('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.k===want));
+  $$('.ui').forEach(e=>{e.style.opacity=inside?0:1;e.style.pointerEvents=inside?'none':''});
+  $$('.spot').forEach(s=>{s.style.display=inside?'none':'';s.classList.remove('on')});
+}
+function reset(k){const r=$(`.room[data-r=${k}]`); r.style.visibility='hidden'; r.classList.remove('show'); street.style.transform=''; street.style.clipPath=''; $('#frame').innerHTML=''}
+function tick(now){
+  const dt=Math.max(0,Math.min(50,now-last))/(still.matches?1:2600); last=now;
+  if(at!==want && at){ prog=Math.max(0,prog-dt*1.35); frame(at,prog); if(prog===0){reset(at); at=null} }   /* step back out first */
+  else if(want){ at=want; prog=Math.min(1,prog+dt); frame(at,prog) }
+  chrome();
+  const busy = at!==want || (want && prog<1);
+  raf = busy ? requestAnimationFrame(tick) : 0;
+}
+function go(k){ want=k; if(!raf){last=performance.now(); raf=requestAnimationFrame(tick)} chrome(); }
+const read=()=>{const k=location.hash.slice(1); go(ORDER.includes(k)?k:null)};
+const home=()=>location.hash='';
+addEventListener('hashchange',read);
+addEventListener('keydown',e=>{if(e.key==='Escape')home()});
+$$('.back').forEach(b=>b.onclick=home); $('h1').onclick=home;
+addEventListener('resize',()=>{fit(); if(at) frame(at,prog)});
+fit(); paint(); setInterval(paint,60000);
+const q0=new URLSearchParams(location.search);
+if(q0.has('p')){ const k=location.hash.slice(1); at=want=k; prog=+q0.get('p'); frame(k,prog); chrome(); }  /* hold a frame for checking */
+else { const k=location.hash.slice(1); if(ORDER.includes(k)){ at=want=k; prog=1; frame(k,1); chrome(); } }
+</script>
+<script>
+{const h=new Date().getHours()+new Date().getMinutes()/60, t=new URLSearchParams(location.search).get('time');window.NIGHT=t?t==='night':h>=19.5||h<5.5}
+(()=>{const W=2560,H=1440,cv=document.getElementById('sc'),g=cv.getContext('2d');
+const px=Math.max(innerWidth,innerHeight*16/9)*Math.min(devicePixelRatio,1.5)>2600?1.5:1;      /* coordinates stay 2560x1440; big screens get more pixels */
+cv.width=W*px;cv.height=H*px;g.scale(px,px);
+g.imageSmoothingQuality='high';
+const load=s=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=s});
+const q=new URLSearchParams(location.search);let start=null,next=1500;
+/* every lamp and lit window wavers a little: [x, y, rx, ry, strength, speed, stutter] on the 2560x1440 photo */
+const LIGHTS=[[1135,782,60,66,.05,1,0],[2356,227,62,44,.035,.6,0],                 /* porch lantern, streetlamp */
+  [1020,850,48,100,.016,.7,0],[1020,670,56,34,.016,.7,0],[1226,777,78,145,.012,.45,0],   /* door glass, transom, front window */
+  [1227,421,66,105,.012,.4,0],[220,208,66,120,.009,.35,0]];  /* study, basement, neighbour */
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const TVS=[[1936, 843, 47, 112], [497, 267, 96, 194]];
+function tvlight(g,ms){
+  TVS.forEach(([x,y,rx,ry],i)=>{                     /* a picture cutting every couple of seconds, eased so it never strobes */
+    const t=ms/1000/2.3+i*3.7,n=Math.floor(t),h=k=>{const s=Math.sin(k*91.7+i*13.1)*43758.5453;return s-Math.floor(s)};
+    const e=Math.min(1,(t-n)/.18),v=h(n-1)*(1-e)+h(n)*e-.5;
+    g.save();g.globalCompositeOperation=v>0?'lighter':'source-over';g.translate(x,y);g.scale(rx,ry);
+    const rgb=v>0?(h(n)>.5?'110,160,255':'170,190,240'):'6,9,20',al=Math.abs(v)*.17,gr=g.createRadialGradient(0,0,0,0,0,1);
+    gr.addColorStop(0,`rgba(${rgb},${al})`);gr.addColorStop(.6,`rgba(${rgb},${al*.6})`);gr.addColorStop(1,`rgba(${rgb},0)`);
+    g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();
+  });
+}
+function flicker(g,ms){
+  if(calm.matches)return;
+  tvlight(g,ms);
+  LIGHTS.forEach(([x,y,rx,ry,a,speed,stutter],i)=>{
+    const s=ms/1000*speed+i*7.3;
+    let f=.6*Math.sin(s*1.9)+.3*Math.sin(s*3.7+1.7)+.1*Math.sin(s*8.3+.4);   /* a slow waver, no jitter */
+    if(stutter&&Math.sin(s*.9)*Math.sin(s*.37+2)>.86)f-=1.6*(Math.sin(s*61)>0);          /* sodium lamp hiccup */
+    g.save();g.globalCompositeOperation=f>0?'lighter':'source-over';g.translate(x,y);g.scale(rx,ry);
+    const rgb=f>0?'255,188,105':'18,10,4',al=Math.min(.5,Math.abs(f)*a),gr=g.createRadialGradient(0,0,0,0,0,1);
+    gr.addColorStop(0,`rgba(${rgb},${al})`);gr.addColorStop(.55,`rgba(${rgb},${al*.55})`);gr.addColorStop(1,`rgba(${rgb},0)`);
+    g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();
+  });
+}
+function pool(x,y,rx,ry,rgb,a){
+  g.save();g.globalCompositeOperation='lighter';g.translate(x,y);g.scale(rx,ry);
+  const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,`rgba(${rgb},${a})`);gr.addColorStop(1,`rgba(${rgb},0)`);
+  g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();
+}
+(async()=>{
+  const meta=await (await fetch('/assets/street/drive5w/meta.json')).json();
+  const bg=await load(`/assets/street/plate3d_${window.NIGHT?'night':'film'}_web.jpg?v=5`);
+  const imgs=await Promise.all(meta.frames.map(f=>load(`/assets/street/drive5${window.NIGHT?'nw':'w'}/f${String(f.i).padStart(3,'0')}.webp?v=2`)));
+  const soften=(list)=>list.forEach((im,i)=>{                      /* soften each crop's edges so the shadow layer has no hard line */
+    const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+    x.globalCompositeOperation='destination-out';
+    const e=28;[[0,0,0,e,0,0,c.width,e],[0,c.height,0,c.height-e,0,c.height-e,c.width,e],[0,0,e,0,0,0,e,c.height],[c.width,0,c.width-e,0,c.width-e,0,e,c.height]]
+      .forEach(([a,b,d,f,rx,ry,rw,rh])=>{const gr=x.createLinearGradient(a,b,d,f);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(rx,ry,rw,rh)});
+    list[i]=c;
+  });
+  soften(imgs);
+  const tm=await (await fetch('/assets/street/tree2w/meta.json')).json();           /* the swaying ginkgo (tree.py), a seamless loop */
+  const tree=await Promise.all([...Array(tm.n).keys()].map(i=>load(`/assets/street/tree2${window.NIGHT?'nw':'w'}/f${String(i).padStart(3,'0')}.webp?v=2`)));
+  soften(tree);
+  const k=W/meta.res[0], dur=meta.frames.length/meta.fps*1000;
+  let rested=true, drawn=0, t0=0;
+  function frame(ms){
+    requestAnimationFrame(frame);
+    if(window.FLYING||window.INDOORS){rested=true;return}
+    if(!rested&&ms-drawn<40) return;
+    if(rested){rested=false;t0=ms;start=null;next=ms+(window.STREET_TICK?5000+Math.random()*6000:1500)}     /* back outside: the tree from its first pose, no car mid-road */
+    drawn=ms; window.STREET_TICK=(window.STREET_TICK||0)+1;
+    g.drawImage(bg,0,0,W,H);
+    g.globalAlpha=Math.min(1,(ms-t0)/1500); flicker(g,ms); g.globalAlpha=1;                      /* lights start from the still's level */
+    {const im=tree[q.has('t')?+q.get('t'):Math.floor((ms-t0)/1000*tm.fps)%tm.n],s=W/tm.res[0];g.drawImage(im,tm.x*W,tm.y*H,im.width*s,im.height*s);}
+    if(start===null&&ms>next)start=ms;
+    let n=null;
+    if(q.has('n'))n=+q.get('n');
+    else if(start!==null){n=Math.floor((ms-start)/1000*meta.fps);if(n>=meta.frames.length){n=null;start=null;next=ms+14000+Math.random()*14000}}
+    if(n!==null&&n>=0){
+      const f=meta.frames[n],img=imgs[n],d=f.d;
+      pool(f.pool[0]*W,f.pool[1]*H,2600/d*1.6,2600/d*.16,'255,214,160',.16);    /* headlights on the road */
+      g.drawImage(img,f.x*W,f.y*H,img.width*k,img.height*k);
+      pool(f.lamp[0]*W,f.lamp[1]*H,900/d,600/d,'255,226,180',.3);
+    }
+  }
+  requestAnimationFrame(frame);
+})();
+})();
+</script>
+<details class="credit ui"><summary>credits</summary><p>Car model: "FREE 1997-1999 Toyota Camry" by Romanov_13, CC BY 4.0, modified<br>Basement models, modified: Drum Kit by Serg.Morgun, mic stand by JMGameDev, bookbag by Jimmy.A.Carter, gym bag by SmallpolyArt, amp cabinets by Ryan_Nein, Jazzmaster by abot86, PA speaker by htut_hutt (CC BY 4.0), can by sidbeyond (Sketchfab Standard); Tube Screamer by fulcrumvisions.com (CC BY-NC-SA 4.0)<br>Work room, modified: Aeron chair by pistolgripmedia, MacBook Pro by timblewee (CC BY 4.0)<br>Parlor: "Sleeping cat -- Apple LiDAR" by Chris Heinrich (CC BY 4.0), modified; "Acoustic Guitar - steel string" by Glowbox 3D (CC BY 4.0), modified</p></details>
+<script src="/assets/js/read.js?v=8"></script>
+<script src="/assets/js/flight.js?v=38"></script>
+<script src="/assets/js/music_model.js?v=4"></script>
+<!-- 40 mm corner falloff and Portra grain, over whatever is on screen -->
+<div id="vig" style="position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse 75% 75% at 50% 48%,rgba(12,10,14,0) 55%,rgba(12,10,14,.16) 82%,rgba(12,10,14,.38) 100%)"></div>
+<div id="grain" style="position:fixed;inset:-256px;z-index:3;pointer-events:none;opacity:.13;mix-blend-mode:overlay;will-change:transform"></div>
+<script>(()=>{const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),d=x.createImageData(n,n);
+for(let i=0;i<d.data.length;i+=4){const v=128+(Math.random()+Math.random()+Math.random()-1.5)*66;d.data[i]=v+(Math.random()-.5)*14;d.data[i+1]=v;d.data[i+2]=v+(Math.random()-.5)*14;d.data[i+3]=255}
+x.putImageData(d,0,0);const el=document.getElementById('grain');el.style.backgroundImage=`url(${c.toDataURL()})`;
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)matchMedia('(pointer:coarse)').matches?Object.assign(el.style,{mixBlendMode:'normal',opacity:.035}):setInterval(()=>{if(!window.FLYING&&!window.GLIDING)el.style.transform=`translate(${Math.random()*220|0}px,${Math.random()*220|0}px)`},83)})();</script>
+<script src="/assets/js/look.js?v=5"></script>
+<script src="/assets/js/room_model.js?v=18"></script>
+<script src="/assets/js/street_look.js?v=5"></script>
 </html>
