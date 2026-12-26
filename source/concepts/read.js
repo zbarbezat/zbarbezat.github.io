@@ -23,11 +23,22 @@ size(); addEventListener('resize',size);
 chrome();                                     /* the credits arrive after the first pass, so hide them here when a link opens straight into a room */
 $$('.room').forEach(room=>{
   const box=room.querySelector('.scroll'), dim=room.querySelector('.dim'), next=room.querySelector('.next'), more=room.querySelector('.more');
+  const open=room.querySelector('.open'), pages=[...room.querySelectorAll('.page')]; let page=null;
   const level=()=>{ if(!room.classList.contains('show')) return;            /* a flick still coasting as you leave must not dim the room again */
+    if(page){ dim.style.opacity=.84; window.READING=true; return }
     dim.style.opacity=shadow(box,box.scrollTop);
     window.READING=window.GLIDING||box.scrollTop>=box.clientHeight*.6 };          /* the room rests once it is nearly dark */
   box.addEventListener('scroll',level,{passive:true});
   if(next) next.onclick=()=>{ glide(box,more,900); box.focus({preventScroll:true}) };
+  /* a page inside the room (#music/kayfabe) takes the place of the opening words, with the lights down */
+  const turn=()=>{ const [r,p]=location.hash.slice(1).split('/'); if(r!==room.dataset.r) return;      /* on the way out the page stays as it is */
+    const to=pages.find(a=>a.dataset.p===p)||null, from=page; if(to===from) return;
+    halt(); page=to; open.hidden=!!to; pages.forEach(a=>a.hidden=a!==to); box.classList.toggle('paged',!!to); box.scrollTop=0;
+    if(!room.classList.contains('show')) return;
+    room.classList.add('turn'); setTimeout(()=>room.classList.remove('turn'),450); level();
+    if(!calm.matches) (to||open).animate([{opacity:0},{opacity:1}],{duration:450,easing:'ease-out'});
+    (to?box:open.querySelector(`a[href="#${r}/${from.dataset.p}"]`)||box).focus({preventScroll:true}) };
+  if(pages.length){ turn(); addEventListener('hashchange',turn) }
   let shown=false;
   const arrive=()=>{ const s=room.classList.contains('show'); if(s===shown) return; shown=s;
     if(s){ box.scrollTop=0; level(); box.focus({preventScroll:true}) }      /* arrow keys and space scroll straight away */
@@ -38,5 +49,5 @@ $$('.room').forEach(room=>{
 /* how long to wait for the lights to come back up before the camera may leave */
 window.ARRIVED=k=>{ const box=rooms[k], more=box.querySelector('.more'); if(!more) return;      /* the filmed move has landed: a beat to see the room, then read */
   halt(); waiting=setTimeout(()=>glide(box,more,1050),950) };
-window.SETTLE=k=>{ halt(); return rooms[k].scrollTop>4?280:0 };
+window.SETTLE=k=>{ halt(); return rooms[k].scrollTop>4||rooms[k].classList.contains('paged')?280:0 };
 })();

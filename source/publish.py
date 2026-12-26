@@ -2,7 +2,8 @@
 Run concepts/build_d26.py first. This never deletes, commits or pushes anything."""
 import os, re, shutil, subprocess, sys
 S = os.path.dirname(os.path.abspath(__file__)) + "/"
-D = sys.argv[1].rstrip("/") + "/"
+D = (sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(S.rstrip("/"))).rstrip("/") + "/"
+INSIDE = os.path.realpath(S) == os.path.realpath(D + "source")      # run from the website repo's own source/: the pictures and code are already here, so only the page and scripts are written
 assert os.path.exists(D + "CNAME"), "not the website repo: " + D
 JS = ["read.js", "flight.js", "music_model.js", "look.js", "room_model.js", "street_look.js"]
 ROOMS = [f"{r}_{w}{n}{t}.mp4" for r in ("about", "work", "music", "contact") for w in ("in", "out", *(o for o in ("about", "work", "music", "contact") if o != r)) for n in ("", "_night") for t in ("", "_tall")] \
@@ -29,6 +30,7 @@ one("<title>Zak Barbezat</title>", """<title>Zak Barbezat</title>
 <meta property="og:url" content="https://zbarbezat.com/"><meta property="og:image" content="https://zbarbezat.com/assets/street/card.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">""")
 open(D + "index.html", "w").write(fix(t))
+if INSIDE: print("page and scripts written to", os.path.realpath(D)); sys.exit()
 for f in ROOMS: shutil.copyfile(S + "concepts/img/" + f, D + "assets/rooms/" + f)
 for f in ("depth.png", "plate3d_film_web.jpg", "plate3d_night_web.jpg", "card.jpg"): shutil.copyfile(S + "street/" + f, D + "assets/street/" + f)
 for d in ("tree2w", "tree2nw", "drive5w", "drive5nw"):

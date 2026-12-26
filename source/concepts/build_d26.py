@@ -101,15 +101,22 @@ one("`../street/drive5w/f$", "`../street/drive5${window.NIGHT?'nw':'w'}/f$")
 src = open("rooms.html").read()
 for part in re.split(r"<!--room (?=\w+-->)", src)[1:]:
     name, body = part.split("-->", 1)
+    body, *pages = re.split(r"<!--page (?=[\w-]+-->)", body)              # pages inside the room, at #room/page
+    pages = "".join(f'<article class="page" data-p="{p.split("-->", 1)[0]}" hidden><a class="up" href="#{name}">← {name}</a>' + p.split("-->", 1)[1].strip() + "</article>" for p in pages)
     opening, _, more = body.split("<!--open-->", 1)[1].partition("<!--more-->")
     back = '<button class="back">← back to the street</button>'
     on = ('<button class="next">Read more ↓</button>' if more else "") + back
     html = '<div class="dim"></div><div class="scroll" tabindex="-1"><div class="open"><div class="panel">' + opening.strip() + '<div class="after">' + on + '</div></div></div>' \
-         + ('<div class="more">' + more.strip() + back + '</div>' if more else "") + '</div></section>'
+         + ('<div class="more">' + more.strip() + back + '</div>' if more else "") + pages + '</div></section>'
     t, n = re.subn(r'(<section class="room" data-r="' + name + r'">.*?)<div class="panel">.*?</section>', lambda m: m.group(1) + html, t, count=1, flags=re.S)
     assert n == 1, name
+# an address may name a page inside a room (#music/kayfabe); Escape steps out of the page first
+one("const read=()=>{const k=location.hash.slice(1);", "const roomOf=()=>location.hash.slice(1).split('/')[0];\nconst read=()=>{const k=roomOf();")
+one("if(e.key==='Escape')home()", "if(e.key==='Escape')location.hash=location.hash.includes('/')?roomOf():''")
+one("if(q0.has('p')){ const k=location.hash.slice(1);", "if(q0.has('p')){ const k=roomOf();")
+one("else { const k=location.hash.slice(1);", "else { const k=roomOf();")
 t = t.replace("</style>", open("read.css").read() + "</style>", 1)
-one('<script src="flight.js?v=33"></script>', '<script src="read.js?v=8"></script>\n<script src="flight.js?v=45"></script>')
+one('<script src="flight.js?v=33"></script>', '<script src="read.js?v=9"></script>\n<script src="flight.js?v=45"></script>')
 one("room_model.js?v=17", "room_model.js?v=18"); one("music_model.js?v=3", "music_model.js?v=4")
 # a first visit: draw the street as soon as its picture and one tree frame are in; the sway, then the cars, follow behind the clips
 one("  const meta=await (await fetch('../street/drive5w/meta.json')).json();\n  const bg=await load(", "  const json=async s=>(await fetch(s)).json(), side=window.NIGHT?'nw':'w', pad=i=>String(i).padStart(3,'0');\n  const treeAt=i=>load(`../street/tree2${side}/f${pad(i)}.webp?v=2`).then(soft1);\n  const first=[json('../street/drive5w/meta.json'),json('../street/tree2w/meta.json'),treeAt(0)];\n  const bg=await load(")

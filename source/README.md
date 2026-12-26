@@ -14,9 +14,9 @@ The street and the rooms are 3D scenes built in Blender. The camera moves are fi
     # edit rooms.html
     python3 build_d26.py
     cd ..
-    python3 publish.py ~/src/zbarbezat.github.io
+    python3 publish.py
 
-Then commit and push `main` in the website repo. Edit in `~/src/site-redesign`, not in the `source/` copy: publishing writes over it.
+Then commit and push `main`. This works from `source/` in the website repo, which is where the page is edited. Running `publish.py` from the older `~/src/site-redesign` folder would write over it.
 
 ## Not included
 
